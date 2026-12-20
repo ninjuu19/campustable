@@ -53,11 +53,11 @@ export default function Built() {
       </header>
 
       <main className="mx-auto max-w-5xl px-4 py-12">
-        <h1 className="brush text-5xl md:text-6xl">How it&apos;s built</h1>
+        <h1 className="brush text-4xl md:text-5xl">How it&apos;s built</h1>
         <p className="mt-3 max-w-2xl text-lg text-ink-2">For judges and developers: the architecture, the Swiggy Food MCP tools behind every screen, and the rules the app never breaks.</p>
 
         <section aria-labelledby="arch" className="mt-12">
-          <h2 id="arch" className="brush text-3xl md:text-4xl">Architecture</h2>
+          <h2 id="arch" className="brush text-2xl md:text-3xl">Architecture</h2>
           <ol className="mt-6 grid gap-6 md:grid-cols-5">
             {STEPS.map(({ icon: Icon, title, text }, i) => (
               <li key={title}>
@@ -73,7 +73,7 @@ export default function Built() {
         </section>
 
         <section aria-labelledby="tools" className="mt-14">
-          <h2 id="tools" className="brush text-3xl md:text-4xl">Swiggy Food MCP tools used</h2>
+          <h2 id="tools" className="brush text-2xl md:text-3xl">Swiggy Food MCP tools used</h2>
           <div className="mt-6 overflow-x-auto rounded-xl border border-line">
             <table className="w-full min-w-[560px] text-left text-sm">
               <thead className="bg-paper text-ink-2">
@@ -95,7 +95,7 @@ export default function Built() {
         </section>
 
         <section aria-labelledby="rules" className="mt-14">
-          <h2 id="rules" className="brush text-3xl md:text-4xl">Rules the app never breaks</h2>
+          <h2 id="rules" className="brush text-2xl md:text-3xl">Rules the app never breaks</h2>
           <ul className="mt-6 grid gap-4 md:grid-cols-2">
             {RULES.map(([t, d]) => (
               <li key={t} className="rounded-xl bg-paper p-5">
@@ -107,7 +107,7 @@ export default function Built() {
         </section>
 
         <section aria-labelledby="ai" className="mt-14">
-          <h2 id="ai" className="brush text-3xl md:text-4xl">AI planner, kept honest</h2>
+          <h2 id="ai" className="brush text-2xl md:text-3xl">AI planner, kept honest</h2>
           <ul className="mt-6 grid gap-4 md:grid-cols-2">
             {AI.map(([t, d]) => (
               <li key={t} className="rounded-xl border border-line p-5">

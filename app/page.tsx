@@ -50,7 +50,7 @@ export default function Home() {
         <KitchenRow kitchens={kitchens} />
 
         <section aria-labelledby="flows-title" className="mx-auto max-w-7xl px-4 pt-14">
-          <h2 id="flows-title" className="brush text-4xl md:text-5xl">
+          <h2 id="flows-title" className="brush text-3xl md:text-4xl">
             Two ways to eat together
           </h2>
           <div className="mt-6 grid gap-5 md:grid-cols-2">
@@ -80,7 +80,7 @@ export default function Home() {
         </section>
 
         <section aria-labelledby="how-title" className="mx-auto max-w-7xl px-4 pt-16">
-          <h2 id="how-title" className="brush text-4xl md:text-5xl">
+          <h2 id="how-title" className="brush text-3xl md:text-4xl">
             How it works
           </h2>
           <div className="mt-8 grid gap-10 lg:grid-cols-2">
@@ -90,7 +90,7 @@ export default function Home() {
         </section>
 
         <section aria-labelledby="why-title" className="mx-auto max-w-7xl px-4 pt-16">
-          <h2 id="why-title" className="brush text-4xl md:text-5xl">
+          <h2 id="why-title" className="brush text-3xl md:text-4xl">
             Why it&apos;s easy
           </h2>
           <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -105,7 +105,7 @@ export default function Home() {
         </section>
 
         <section aria-labelledby="roles-title" className="mx-auto max-w-7xl px-4 py-16">
-          <h2 id="roles-title" className="brush text-4xl md:text-5xl">
+          <h2 id="roles-title" className="brush text-3xl md:text-4xl">
             Try it now
           </h2>
           <p className="mt-2 text-ink-2">This is a live demo with sample data. Nothing is really ordered. Pick who you are:</p>
@@ -165,7 +165,7 @@ function FlowPanel({ role, href, bg, art, extra, tag, title, text, cta }: { role
         {extra}
       </span>
       <span className="block text-sm font-semibold text-ink-2">{tag}</span>
-      <span className="brush mt-1 block text-4xl md:text-5xl">{title}</span>
+      <span className="brush mt-1 block text-3xl md:text-4xl">{title}</span>
       <span className="mt-3 block text-[15px] text-ink-2 sm:max-w-[58%]">{text}</span>
       <span className="mt-5 inline-flex h-11 items-center gap-2 rounded-lg bg-ink px-4 text-sm font-semibold text-white">
         {cta} <ArrowRight className="size-4" aria-hidden />

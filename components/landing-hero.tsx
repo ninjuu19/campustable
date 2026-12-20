@@ -115,7 +115,7 @@ export function LandingHero() {
             ))}
           </div>
 
-          <h1 id="hero-title" className="brush text-[2.75rem] text-ink sm:text-6xl md:text-7xl">
+          <h1 id="hero-title" className="brush text-[2.4rem] text-ink sm:text-5xl md:text-6xl">
             {m.title}
           </h1>
 

@@ -4,8 +4,8 @@ import "./globals.css";
 
 // Self-hosted variable font (OFL) so builds never depend on Google Fonts.
 const inter = localFont({ src: "./fonts/inter-latin-wght-normal.woff2", variable: "--font-inter", weight: "100 900", display: "swap" });
-// Hand-painted brush face for big headlines only (OFL, Sedgwick Ave Display).
-const brush = localFont({ src: "./fonts/sedgwick-ave-display-latin-400-normal.woff2", variable: "--font-sedgwick", weight: "400", display: "swap" });
+// Marker brush face for big headlines only (Permanent Marker, Apache 2.0).
+const brush = localFont({ src: "./fonts/permanent-marker-latin-400-normal.woff2", variable: "--font-marker", weight: "400", display: "swap" });
 
 export const metadata: Metadata = {
   title: "Swiggy Campus Table",
