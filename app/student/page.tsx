@@ -213,7 +213,7 @@ function Suggest({ d, onBack, onDone }: { d: StudentData; onBack: () => void; on
     <div className="space-y-4">
       <BackLink onClick={onBack} label="Tonight's mess" />
       <div>
-        <h2 className="font-display text-2xl font-extrabold tracking-[-0.02em]">{data?.headline ?? "Add some protein?"}</h2>
+        <h2 className="font-display text-2xl font-extrabold">{data?.headline ?? "Add some protein?"}</h2>
         <p className="mt-1 text-sm text-ink-3">Picked to go with {d.menu!.items.join(", ").toLowerCase()} tonight</p>
         <div className="mt-3 flex flex-wrap gap-2">
           <Badge tone="ink">

@@ -17,7 +17,7 @@ const NAV = [
 
 export function Wordmark() {
   return (
-    <Link href="/" className="flex shrink-0 items-center gap-2 whitespace-nowrap font-display text-[17px] font-extrabold tracking-tight text-ink">
+    <Link href="/" className="flex shrink-0 items-center gap-2 whitespace-nowrap font-display text-[17px] font-extrabold text-ink">
       <span aria-hidden className="grid size-8 place-items-center rounded-[10px] bg-brand-500 text-white">
         <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
           <path d="M4 11h16M6 11v7M18 11v7M8 7.5c0-1.4 1.8-2.5 4-2.5s4 1.1 4 2.5" />

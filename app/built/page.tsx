@@ -62,7 +62,7 @@ export default function Built() {
             {STEPS.map(({ icon: Icon, title, text }, i) => (
               <li key={title}>
                 <div className="flex items-center gap-3">
-                  <span className="tnum grid size-9 place-items-center rounded-full bg-ink text-sm font-bold text-white">{i + 1}</span>
+                  <span className="font-display grid size-9 place-items-center rounded-full bg-ink text-base text-white">{i + 1}</span>
                   <Icon className="size-5 text-ink-2" aria-hidden />
                 </div>
                 <p className="mt-3 font-display text-lg font-bold">{title}</p>

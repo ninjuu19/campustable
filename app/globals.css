@@ -30,7 +30,7 @@
   --color-warn: #b45309;
   --color-danger: #b91c1c;
 
-  --font-display: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-marker), var(--font-inter), ui-sans-serif, sans-serif;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-brush: var(--font-marker), var(--font-inter), ui-sans-serif, sans-serif;
 
@@ -55,7 +55,7 @@ h2,
 h3 {
   font-family: var(--font-display);
   text-wrap: balance;
-  letter-spacing: -0.025em;
+  letter-spacing: 0;
 }
 
 ::selection {
@@ -118,4 +118,19 @@ textarea {
   letter-spacing: 0 !important;
   line-height: 1.08;
   padding-bottom: 0.14em; /* room for long descenders (p, y) before the next line */
+}
+
+/* Headings and standalone numbers use the marker face, which has a single weight:
+   never synthesise bold on it. Body text, buttons, forms and list prices stay Inter. */
+.font-display,
+h1,
+h2,
+h3 {
+  font-weight: 400 !important;
+}
+.font-display .font-sans,
+h1 .font-sans,
+h2 .font-sans,
+h3 .font-sans {
+  font-weight: 600 !important; /* Inter asides inside a marker heading keep their weight */
 }

@@ -143,7 +143,7 @@ function Steps({ label, steps }: { label: string; steps: { icon: React.Component
       <ol className="mt-4 space-y-5">
         {steps.map(({ icon: Icon, title, text }, i) => (
           <li key={title} className="flex gap-4">
-            <span className="tnum grid size-10 shrink-0 place-items-center rounded-full bg-brand-500 text-base font-bold text-ink">{i + 1}</span>
+            <span className="font-display grid size-10 shrink-0 place-items-center rounded-full bg-brand-500 text-lg text-ink">{i + 1}</span>
             <div>
               <p className="flex items-center gap-2 font-display text-lg font-bold">
                 <Icon className="size-4 text-ink-2" aria-hidden /> {title}
