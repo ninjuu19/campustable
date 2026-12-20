@@ -34,9 +34,9 @@
   --color-warn: #b45309;
   --color-danger: #b91c1c;
 
-  --font-display: var(--font-marker), var(--font-inter), ui-sans-serif, sans-serif;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-brush: var(--font-marker), var(--font-inter), ui-sans-serif, sans-serif;
+  --font-display: var(--font-marker), var(--font-dm), var(--font-dm-ext), ui-sans-serif, sans-serif;
+  --font-sans: var(--font-dm), var(--font-dm-ext), ui-sans-serif, system-ui, sans-serif;
+  --font-brush: var(--font-marker), var(--font-dm), var(--font-dm-ext), ui-sans-serif, sans-serif;
 
   --radius-card: 16px;
   --shadow-card: 0 1px 2px rgb(17 17 17 / 0.04);
