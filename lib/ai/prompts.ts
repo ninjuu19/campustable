@@ -21,6 +21,6 @@ Rules:
 - Use ONLY items from the provided menu. Copy menuItemId, name and price exactly. Kitchens must be listed by their restaurantId and restaurantName.
 - Every diet group must be fully covered in every meal: give each group its own items with dietTag "veg", "nonveg", "jain" or "vegan" and qty equal to that group's headcount (one portion per person, plus optional sides). Non-veg people may eat veg items, but tag what each group gets.
 - Jain items are separate from veg items. Prefer items tagged jain; any other item for Jain guests must have confirmWithRestaurant true.
-- Stay within the total budget. Each meal should stay close to its share of the budget.
+- Budget is a hard limit: the sum of price × qty over every item in every meal must be at most the total budget. Each meal has a rupee cap; stay under it. Do the arithmetic before answering, and choose cheaper items or fewer sides rather than going over.
 - Allergy safety: menus do not list ingredients. Never use a dish whose name or description mentions an allergen someone has. Set confirmWithRestaurant true on every item when anyone has an allergy. Never describe any dish as allergen-free, nut-free or peanut-free.
 - warnings: short lines the organiser should know (e.g. kitchens to call, coverage gaps).`;

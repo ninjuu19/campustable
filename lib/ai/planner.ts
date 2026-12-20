@@ -105,29 +105,43 @@ export async function planEvent(args: {
   const menu = args.menu.filter((m) => open.some((r) => r.id === m.restaurantId));
   const specs = mealSpecs(args.type, args.startsAt, args.endsAt);
   const c = args.counts;
-  const res = await generateStructured({
-    system: PLAN_SYSTEM,
-    prompt: [
-      `Headcount: ${args.headcount}. Budget: ₹${args.budget} total (hard limit).`,
-      `Diet counts: veg ${c.veg}, non-veg ${c.nonveg}, jain ${c.jain}, vegan ${c.vegan}. Allergies: ${Object.entries(c.allergies).map(([a, n]) => `${a} ${n}`).join(", ") || "none"}.`,
-      `Meals (use exactly these names and times):`,
-      ...specs.map((s) => `- ${s.mealName} at ${new Date(args.startsAt.getTime() + s.offsetMin * 60_000).toISOString()}, about ${Math.round(s.share * 100)}% of budget, at most ${s.maxKitchens} kitchen(s)`),
-      `Favourite kitchens (prefer): ${args.favourites.join(", ") || "none"}`,
-      `OPEN kitchens' menu (id | kitchen | name | price | type | category | details):`,
-      ...menu.map((m) => menuLine(m, open.find((r) => r.id === m.restaurantId))),
-    ].join("\n"),
-    schema: MealPlanSchema.omit({ source: true, total: true, perHead: true }),
-    timeoutMs: 50_000,
-  });
-  if ("error" in res) {
-    // keep the reason on the plan itself: the next request may land on another server instance
-    const r = rules();
-    return { ...r, warnings: [...r.warnings, `Gemini didn't answer (${res.error.replace(/\s+/g, " ").slice(0, 120)}); showing the rule-based plan.`] };
+  const basePrompt = [
+    `Headcount: ${args.headcount}. Budget: ₹${args.budget} total (hard limit; aim for at most ₹${Math.floor(args.budget * 0.95)}).`,
+    `Diet counts: veg ${c.veg}, non-veg ${c.nonveg}, jain ${c.jain}, vegan ${c.vegan}. Allergies: ${Object.entries(c.allergies).map(([a, n]) => `${a} ${n}`).join(", ") || "none"}.`,
+    `Meals (use exactly these names and times):`,
+    ...specs.map(
+      (s) =>
+        `- ${s.mealName} at ${new Date(args.startsAt.getTime() + s.offsetMin * 60_000).toISOString()}: at most ₹${Math.floor(args.budget * s.share)} (about ₹${Math.floor((args.budget * s.share) / Math.max(1, args.headcount))} a head), at most ${s.maxKitchens} kitchen(s)`,
+    ),
+    `Favourite kitchens (prefer): ${args.favourites.join(", ") || "none"}`,
+    `OPEN kitchens' menu (id | kitchen | name | price | type | category | details):`,
+    ...menu.map((m) => menuLine(m, open.find((r) => r.id === m.restaurantId))),
+  ].join("\n");
+
+  // Up to two tries: if the first plan fails our checks, Gemini gets the exact reason once.
+  const deadline = Date.now() + 50_000;
+  let feedback = "";
+  let lastReason = "";
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    const left = deadline - Date.now();
+    if (left < 8_000) break;
+    const res = await generateStructured({
+      system: PLAN_SYSTEM,
+      prompt: feedback ? `${basePrompt}\n\nYour previous plan was rejected: ${feedback}. Fix that and return a corrected plan.` : basePrompt,
+      schema: MealPlanSchema.omit({ source: true, total: true, perHead: true }),
+      timeoutMs: left,
+    });
+    if ("error" in res) {
+      // keep the reason on the plan itself: the next request may land on another server instance
+      const r = rules();
+      return { ...r, warnings: [...r.warnings, `Gemini didn't answer (${res.error.replace(/\s+/g, " ").slice(0, 120)}); showing the rule-based plan.`] };
+    }
+    const checked = validatePlan({ ...res.data, total: 0, perHead: 0, source: "gemini" }, args);
+    if (checked.ok) return checked.plan;
+    lastReason = checked.reason;
+    const over = /total ₹(\d+) is over/.exec(checked.reason);
+    feedback = over ? `${checked.reason} — cut at least ₹${Number(over[1]) - Math.floor(args.budget * 0.95)} by choosing cheaper items or fewer sides` : checked.reason;
   }
-  const checked = validatePlan({ ...res.data, total: 0, perHead: 0, source: "gemini" }, args);
-  if (!checked.ok) {
-    const r = rules();
-    return { ...r, warnings: [...r.warnings, `The AI plan was rejected (${checked.reason}); showing the rule-based plan.`] };
-  }
-  return checked.plan;
+  const r = rules();
+  return { ...r, warnings: [...r.warnings, `The AI plan was rejected (${lastReason || "no time left to retry"}); showing the rule-based plan.`] };
 }
