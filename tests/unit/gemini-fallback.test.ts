@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
-// Fake @google/genai: full Flash is out of quota (429), Flash-Lite answers.
-const calls: string[] = [];
+// Fake @google/genai whose per-model behaviour each test sets.
+const calls: { model: string; thinking?: unknown }[] = [];
+const behaviour: Record<string, "ok" | "429" | "503"> = {};
 vi.mock("@google/genai", () => ({
   GoogleGenAI: class {
     models = {
@@ -11,44 +12,60 @@ vi.mock("@google/genai", () => ({
           for (const name of ["models/gemini-3.6-flash", "models/gemini-3.5-flash-lite", "models/gemini-3.6-flash-image", "models/text-embedding-005"])
             yield { name, supportedActions: name.includes("embedding") ? ["embedContent"] : ["generateContent"] };
         })(),
-      generateContent: async ({ model }: { model: string }) => {
-        calls.push(model);
-        if (model === "gemini-3.6-flash") throw new Error('{"error":{"code":429,"message":"You exceeded your current quota"}}');
+      generateContent: async ({ model, config }: { model: string; config: { thinkingConfig?: unknown } }) => {
+        calls.push({ model, thinking: config.thinkingConfig });
+        const b = behaviour[model] ?? "ok";
+        if (b === "429") throw new Error('{"error":{"code":429,"message":"You exceeded your current quota"}}');
+        if (b === "503") throw new Error('{"error":{"code":503,"message":"This model is currently experiencing high demand."}}');
         return { text: JSON.stringify({ ok: true, by: model }) };
       },
     };
   },
 }));
 
+const schema = z.object({ ok: z.boolean(), by: z.string() });
+
 describe("Gemini model fallback", () => {
   beforeEach(() => {
+    vi.resetModules(); // fresh model cache per test
     process.env.GEMINI_API_KEY = "test-key";
     delete process.env.GEMINI_MODEL;
     calls.length = 0;
+    for (const k of Object.keys(behaviour)) delete behaviour[k];
   });
 
-  it("moves to Flash-Lite after a 429 and then goes straight to it", async () => {
+  it("moves to Flash-Lite after a 429, then goes straight to it", async () => {
+    behaviour["gemini-3.6-flash"] = "429";
     const { generateStructured, GEMINI_MODEL, lastAiError } = await import("@/lib/ai/gemini");
-    const schema = z.object({ ok: z.boolean(), by: z.string() });
-
-    const first = await generateStructured({ system: "s", prompt: "p", schema });
-    expect(first).toEqual({ data: { ok: true, by: "gemini-3.5-flash-lite" } });
-    expect(calls).toEqual(["gemini-3.6-flash", "gemini-3.5-flash-lite"]); // image/embedding models never tried
+    expect(await generateStructured({ system: "s", prompt: "p", schema })).toEqual({ data: { ok: true, by: "gemini-3.5-flash-lite" } });
+    expect(calls.map((c) => c.model)).toEqual(["gemini-3.6-flash", "gemini-3.5-flash-lite"]); // image/embedding models never tried
     expect(GEMINI_MODEL()).toBe("gemini-3.5-flash-lite");
     expect(lastAiError()).toBeNull();
 
     calls.length = 0;
     await generateStructured({ system: "s", prompt: "p", schema });
-    expect(calls).toEqual(["gemini-3.5-flash-lite"]); // exhausted model skipped for a while
+    expect(calls.map((c) => c.model)).toEqual(["gemini-3.5-flash-lite"]); // out-of-quota model skipped for a while
   });
 
-  it("treats a 503 'high demand' as a reason to try the next model", async () => {
+  it("treats a 503 'high demand' spike as a reason to try the next model", async () => {
+    behaviour["gemini-3.6-flash"] = "503";
     const { generateStructured } = await import("@/lib/ai/gemini");
-    const mod = await import("@google/genai");
-    const proto = new (mod.GoogleGenAI as unknown as new () => { models: { generateContent: unknown } })().models;
-    expect(proto).toBeTruthy();
-    // a 503 on any model must not stop the search; with Flash-Lite answering we still get data
-    const res = await generateStructured({ system: "s", prompt: "p", schema: z.object({ ok: z.boolean(), by: z.string() }) });
-    expect("data" in res).toBe(true);
+    expect(await generateStructured({ system: "s", prompt: "p", schema })).toEqual({ data: { ok: true, by: "gemini-3.5-flash-lite" } });
+    expect(calls.map((c) => c.model)).toEqual(["gemini-3.6-flash", "gemini-3.5-flash-lite"]);
+  });
+
+  it("asks Gemini 3 models for low thinking so plans come back fast", async () => {
+    const { generateStructured } = await import("@/lib/ai/gemini");
+    await generateStructured({ system: "s", prompt: "p", schema });
+    expect(calls[0]).toEqual({ model: "gemini-3.6-flash", thinking: { thinkingLevel: "LOW" } });
+  });
+
+  it("reports the last error when every model fails", async () => {
+    behaviour["gemini-3.6-flash"] = "429";
+    behaviour["gemini-3.5-flash-lite"] = "503";
+    const { generateStructured, lastAiError } = await import("@/lib/ai/gemini");
+    const res = await generateStructured({ system: "s", prompt: "p", schema });
+    expect(res).toMatchObject({ error: expect.stringMatching(/flash-lite.*503/) });
+    expect(lastAiError()?.message).toMatch(/503/);
   });
 });
