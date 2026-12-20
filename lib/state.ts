@@ -3,7 +3,8 @@ import { cookies } from "next/headers";
 import { unstable_rethrow } from "next/navigation";
 import { memoryClaims, type Claims } from "@/lib/core/claims";
 import { tick } from "@/lib/core/tick";
-import { adminAuth, adminDb, hasFirebaseAdmin } from "@/lib/firebase/admin";
+import { verifySessionCookie } from "@/lib/auth/session";
+import { adminDb, hasFirebaseAdmin } from "@/lib/firebase/admin";
 import { getDB, newId, resetDB, withLock } from "@/lib/store";
 import { firestoreClaims, loadDB, loadLog, persistDB, pingLive, readAppState, reseed, writeAppState } from "@/lib/store/firestore";
 import { buildSeed, DEMO_IDS } from "@/lib/store/seed";
@@ -126,12 +127,12 @@ export async function getViewer(db: DB): Promise<Viewer | null> {
   const session = jar.get(SESSION_COOKIE)?.value;
   if (session && storeMode() === "firebase") {
     try {
-      const claims = await (await adminAuth()).verifySessionCookie(session, true);
+      const claims = await verifySessionCookie(session);
       let p = db.profiles.find((x) => x.auth_uid === claims.uid);
       if (!p) {
         p = {
           id: newId("usr"),
-          name: (claims.name as string | undefined) ?? claims.email?.split("@")[0] ?? "Student",
+          name: claims.name ?? claims.email?.split("@")[0] ?? "Student",
           role: "student",
           hostel_id: DEMO_IDS.hostel,
           roll_no: null,
