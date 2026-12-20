@@ -25,15 +25,21 @@ export function aiAvailable(): boolean {
   return Boolean(apiKey());
 }
 
-let resolvedModel: string | null = null;
+let resolvedModel: string | null = null; // last model that answered
+let candidates: string[] | null = null;
+const exhausted = new Map<string, number>(); // model → time its quota ran out
+
+/** Quota is per model (and per project), so after a 429 we skip that model for a while. */
+const EXHAUSTED_FOR_MS = 15 * 60_000;
 
 /**
- * Model to use: GEMINI_MODEL if set; otherwise the newest Flash model this key can call
- * (looked up once with models.list), so a retired model name never breaks the planner.
+ * Models to try, best first: GEMINI_MODEL if set; otherwise what this key can call
+ * (models.list, cached): newest full Flash, then Flash-Lite, then other free text models.
+ * A retired or quota-limited model never breaks the planner: we move down the list.
  */
-async function modelName(c: GoogleGenAI): Promise<string> {
-  if (process.env.GEMINI_MODEL) return process.env.GEMINI_MODEL;
-  if (resolvedModel) return resolvedModel;
+async function modelCandidates(c: GoogleGenAI): Promise<string[]> {
+  if (process.env.GEMINI_MODEL) return process.env.GEMINI_MODEL.split(",").map((m) => m.trim()).filter(Boolean);
+  if (candidates) return candidates;
   const names: string[] = [];
   try {
     for await (const m of await c.models.list({ config: { pageSize: 100 } })) {
@@ -41,16 +47,19 @@ async function modelName(c: GoogleGenAI): Promise<string> {
       if (m.name && actions.includes("generateContent")) names.push(m.name.replace(/^models\//, ""));
     }
   } catch {
-    /* fall through to the default */
+    /* fall through to defaults */
   }
-  const flash = names
-    .filter((n) => /flash/.test(n) && !/(lite|image|tts|audio|live|thinking|exp|preview|embedding)/.test(n))
-    .sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
-  resolvedModel = flash[0] ?? names.find((n) => /flash/.test(n)) ?? "gemini-2.5-flash";
-  return resolvedModel;
+  const newest = (xs: string[]) => [...xs].sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
+  const notText = /(image|tts|audio|live|embedding|vision|robotics|computer-use)/;
+  const flash = newest(names.filter((n) => /flash/.test(n) && !/lite/.test(n) && !notText.test(n) && !/(exp|preview|thinking)/.test(n)));
+  const lite = newest(names.filter((n) => /flash-lite/.test(n) && !notText.test(n) && !/exp/.test(n)));
+  const other = newest(names.filter((n) => /hydrogen|helium/.test(n) && !notText.test(n)));
+  const list = [...flash.slice(0, 2), ...lite.slice(0, 2), ...other.slice(0, 1)];
+  candidates = list.length ? [...new Set(list)] : ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
+  return candidates;
 }
 
-export const GEMINI_MODEL = () => process.env.GEMINI_MODEL || resolvedModel || "auto";
+export const GEMINI_MODEL = () => resolvedModel || process.env.GEMINI_MODEL || "auto";
 
 let client: GoogleGenAI | null = null;
 let lastError: { at: string; message: string } | null = null;
@@ -79,27 +88,46 @@ export async function generateStructured<T>(args: {
   client ??= new GoogleGenAI({ apiKey: key });
   const jsonSchema = z.toJSONSchema(args.schema, { target: "draft-2020-12" }) as Record<string, unknown>;
   delete jsonSchema.$schema;
-  try {
-    const res = await Promise.race([
-      client.models.generateContent({
-        model: await modelName(client),
-        contents: args.prompt,
-        config: {
-          systemInstruction: args.system,
-          responseMimeType: "application/json",
-          responseJsonSchema: jsonSchema,
-          temperature: 0.3,
-        },
-      }),
-      new Promise<never>((_, rej) => setTimeout(() => rej(new Error("Gemini timed out")), args.timeoutMs ?? 25_000)),
-    ]);
-    const parsed = args.schema.safeParse(JSON.parse(res.text ?? ""));
-    if (!parsed.success) return fail(`schema mismatch: ${parsed.error.issues[0]?.path.join(".")} ${parsed.error.issues[0]?.message}`);
-    lastError = null;
-    return { data: parsed.data };
-  } catch (e) {
-    const msg = e instanceof Error ? e.message : String(e);
-    if (/not found|404/i.test(msg)) resolvedModel = null; // look the model up again next time
-    return fail(msg);
+  const deadline = Date.now() + (args.timeoutMs ?? 25_000);
+  const all = await modelCandidates(client);
+  const now = Date.now();
+  const fresh = all.filter((m) => (exhausted.get(m) ?? 0) + EXHAUSTED_FOR_MS < now);
+  const order = [...new Set([...(resolvedModel && fresh.includes(resolvedModel) ? [resolvedModel] : []), ...(fresh.length ? fresh : all)])];
+  let lastMsg = "no Gemini model available";
+  for (const model of order) {
+    const left = deadline - Date.now();
+    if (left < 2_000) break;
+    try {
+      const res = await Promise.race([
+        client.models.generateContent({
+          model,
+          contents: args.prompt,
+          config: {
+            systemInstruction: args.system,
+            responseMimeType: "application/json",
+            responseJsonSchema: jsonSchema,
+            temperature: 0.3,
+          },
+        }),
+        new Promise<never>((_, rej) => setTimeout(() => rej(new Error("Gemini timed out")), left)),
+      ]);
+      const parsed = args.schema.safeParse(JSON.parse(res.text ?? ""));
+      if (!parsed.success) return fail(`schema mismatch (${model}): ${parsed.error.issues[0]?.path.join(".")} ${parsed.error.issues[0]?.message}`);
+      resolvedModel = model;
+      lastError = null;
+      return { data: parsed.data };
+    } catch (e) {
+      lastMsg = `${model}: ${e instanceof Error ? e.message : String(e)}`;
+      if (/429|quota|RESOURCE_EXHAUSTED|rate limit/i.test(lastMsg)) {
+        exhausted.set(model, Date.now());
+        continue; // quota is per model: try the next one
+      }
+      if (/not found|404|not supported/i.test(lastMsg)) {
+        candidates = null; // the list changed: look it up again next time
+        continue;
+      }
+      break; // timeouts, bad key, etc. won't be fixed by another model
+    }
   }
+  return fail(lastMsg);
 }
