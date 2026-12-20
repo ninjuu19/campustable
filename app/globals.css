@@ -8,12 +8,16 @@
  * Green = veg dot only, red-brown = non-veg dot only. No Swiggy logo or app UI.
  */
 @theme {
-  --color-brand-50: #fff4ec;
-  --color-brand-100: #ffe4cf;
-  --color-brand-200: #ffc89f;
-  --color-brand-500: #fc8019; /* primary actions, countdown chip, active nav */
-  --color-brand-600: #e86e0a;
-  --color-brand-700: #b85300; /* orange text on light surfaces (AA) */
+  --color-brand-50: #fff0eb;
+  --color-brand-100: #ffdccf;
+  --color-brand-200: #ffb89f;
+  --color-brand-500: #f04a1d; /* burnt red-orange: primary actions, splashes, active nav */
+  --color-brand-600: #d63c12;
+  --color-brand-700: #b3300b; /* orange text on light surfaces (AA) */
+  --color-maroon: #141110; /* deep warm charcoal for food-first sections (token name kept) */
+  --color-maroon-2: #221d1a; /* cards and bars on the dark sections */
+  --color-stone: #edece8; /* warm paper grey for the landing */
+  --color-cream: #fff3e4; /* light alternate sections; also text on maroon */
   --color-ink: #111111; /* headlines, body, primary buttons */
   --color-ink-2: #3d3d3d;
   --color-ink-3: #5e5e5e; /* secondary text, AA on paper */
@@ -133,4 +137,32 @@ h1 .font-sans,
 h2 .font-sans,
 h3 .font-sans {
   font-weight: 600 !important; /* Inter asides inside a marker heading keep their weight */
+}
+
+/* ---- food-first motion (landing page) ---- */
+@keyframes float-y {
+  0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+  50% { transform: translateY(-10px) rotate(var(--r, 0deg)); }
+}
+.float { animation: float-y 6s ease-in-out infinite; }
+.float-slow { animation: float-y 8s ease-in-out infinite; }
+
+@keyframes steam-rise {
+  0% { opacity: 0; transform: translateY(8px); }
+  40% { opacity: 0.75; }
+  100% { opacity: 0; transform: translateY(-16px); }
+}
+.steam { animation: steam-rise 2.6s ease-in-out infinite; }
+
+/* "HUNGRY?" grows as it scrolls into view (Chrome/Edge); static elsewhere */
+@keyframes grow-in {
+  from { transform: scale(0.72) translateY(18%); opacity: 0.35; }
+  to { transform: scale(1) translateY(0); opacity: 1; }
+}
+@supports (animation-timeline: view()) {
+  .scroll-grow { animation: grow-in linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .float, .float-slow, .steam, .scroll-grow { animation: none !important; }
 }

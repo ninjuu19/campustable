@@ -270,3 +270,122 @@ export function NoodleBox({ className }: P) {
 }
 
 export { C as ART_COLORS };
+
+/* ---- hero dishes: richer, with shine and steam ---- */
+
+/** Rising steam wisps (animated in CSS via .steam; still under reduced motion). */
+export function Steam({ className }: P) {
+  return (
+    <svg viewBox="0 0 80 70" className={className} aria-hidden>
+      {[14, 38, 60].map((x, i) => (
+        <path key={x} className="steam" style={{ animationDelay: `${i * 0.7}s` }} d={`M${x} 66c-10-12 10-18 0-30s10-18 0-30`} stroke="#fff" strokeWidth="5" strokeLinecap="round" fill="none" opacity=".75" />
+      ))}
+    </svg>
+  );
+}
+
+/** Soft orange glow to sit under a dish on dark backgrounds. */
+export function Glow({ className }: P) {
+  return (
+    <svg viewBox="0 0 200 200" className={className} aria-hidden>
+      <defs>
+        <radialGradient id="dishGlow">
+          <stop offset="0" stopColor="#fc8019" stopOpacity=".55" />
+          <stop offset=".6" stopColor="#fc8019" stopOpacity=".12" />
+          <stop offset="1" stopColor="#fc8019" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <circle cx="100" cy="100" r="100" fill="url(#dishGlow)" />
+    </svg>
+  );
+}
+
+export function PaneerTikkaPlate({ className }: P) {
+  const cubes: [number, number, string][] = [
+    [62, 96, "#f3c26b"],
+    [92, 90, "#e98a3a"],
+    [122, 84, "#f3c26b"],
+    [152, 78, "#e98a3a"],
+    [182, 72, "#f3c26b"],
+  ];
+  return (
+    <svg viewBox="0 0 260 200" className={className} aria-hidden>
+      <ellipse cx="130" cy="116" rx="124" ry="74" fill="#000" opacity=".22" />
+      <ellipse cx="130" cy="106" rx="124" ry="74" fill="#2f2f33" />
+      <ellipse cx="130" cy="102" rx="110" ry="62" fill="#3c3c42" />
+      {/* onion rings, lemon, mint chutney */}
+      <ellipse cx="70" cy="132" rx="22" ry="9" fill="none" stroke="#f3d2e3" strokeWidth="4" />
+      <ellipse cx="92" cy="140" rx="18" ry="7" fill="none" stroke="#e7a9c9" strokeWidth="4" />
+      <circle cx="196" cy="132" r="16" fill={C.lime} />
+      <path d="M196 116v32M180 132h32" stroke="#f4ffd6" strokeWidth="2.5" />
+      <circle cx="160" cy="142" r="14" fill={C.palak} />
+      {/* skewer */}
+      <path d="M30 104L232 62" stroke="#c8a06a" strokeWidth="4" strokeLinecap="round" />
+      {cubes.map(([x, y, f], i) => (
+        <g key={i} transform={`rotate(-12 ${x} ${y})`}>
+          <rect x={x - 14} y={y - 13} width="28" height="26" rx="6" fill={f} />
+          <path d={`M${x - 14} ${y - 4}h28M${x - 6} ${y - 13}v26`} stroke="#3b1d0e" strokeWidth="3" opacity=".55" />
+          <rect x={x - 10} y={y - 10} width="9" height="5" rx="2" fill="#fff" opacity=".35" />
+        </g>
+      ))}
+      {/* charred peppers and onion between cubes */}
+      <path d="M76 92l8-3 2 8-8 3z M136 80l8-3 2 8-8 3z" fill="#2f8f4e" />
+      <path d="M106 86l8-3 2 8-8 3z M166 74l8-3 2 8-8 3z" fill="#d9381e" />
+      {[50, 110, 140, 200].map((x, i) => (
+        <circle key={x} cx={x} cy={i % 2 ? 66 : 112} r="2" fill={C.leaf} />
+      ))}
+    </svg>
+  );
+}
+
+export function MasalaDosa({ className }: P) {
+  return (
+    <svg viewBox="0 0 300 170" className={className} aria-hidden>
+      <ellipse cx="150" cy="106" rx="146" ry="56" fill="#000" opacity=".2" />
+      <ellipse cx="150" cy="98" rx="146" ry="56" fill={C.steelDark} />
+      <ellipse cx="150" cy="94" rx="132" ry="46" fill={C.steelLight} />
+      {/* rolled dosa cone, golden with crisp lines */}
+      <path d="M36 92c40-40 180-58 236-18-50 30-190 44-236 18z" fill="#e39a3c" />
+      <path d="M36 92c46-20 170-40 236-18" stroke="#b86b1e" strokeWidth="3" fill="none" />
+      {[70, 110, 150, 190, 230].map((x) => (
+        <path key={x} d={`M${x} ${86 - (x - 70) / 10}l18 6`} stroke="#c27622" strokeWidth="2.5" opacity=".7" />
+      ))}
+      <path d="M60 80c40-18 120-30 170-20" stroke="#fff" strokeWidth="4" opacity=".25" strokeLinecap="round" />
+      {/* sambar + coconut chutney */}
+      <circle cx="244" cy="118" r="18" fill={C.steelDark} />
+      <circle cx="244" cy="116" r="14" fill="#c4581f" />
+      <circle cx="210" cy="126" r="15" fill={C.steelDark} />
+      <circle cx="210" cy="124" r="11" fill="#f6f2e4" />
+      <circle cx="207" cy="121" r="1.6" fill={C.leaf} />
+      <circle cx="241" cy="113" r="1.8" fill={C.leaf} />
+    </svg>
+  );
+}
+
+export function ButterChickenBowl({ className }: P) {
+  return (
+    <svg viewBox="0 0 220 180" className={className} aria-hidden>
+      <ellipse cx="110" cy="160" rx="92" ry="14" fill="#000" opacity=".22" />
+      <path d="M14 84h192c0 46-40 78-96 78S14 130 14 84z" fill="#1f1f22" />
+      <path d="M20 96h180c-3 9-7 17-12 24H32c-5-7-9-15-12-24z" fill="#c56a2d" opacity=".85" />
+      <ellipse cx="110" cy="84" rx="96" ry="26" fill="#2b2b30" />
+      <ellipse cx="110" cy="84" rx="86" ry="20" fill="#d9541f" />
+      {/* creamy swirl and chicken pieces */}
+      <path d="M48 84c20-12 44 10 64-2s40-10 56 2" stroke="#fde7c9" strokeWidth="6" fill="none" strokeLinecap="round" />
+      {[
+        [70, 80],
+        [102, 88],
+        [134, 78],
+        [154, 88],
+      ].map(([x, y], i) => (
+        <g key={i}>
+          <ellipse cx={x} cy={y} rx="12" ry="7" fill="#a8401a" />
+          <ellipse cx={x - 3} cy={y - 2} rx="4" ry="2" fill="#fff" opacity=".35" />
+        </g>
+      ))}
+      <Leaf x={86} y={72} r={-20} />
+      <Leaf x={124} y={70} r={15} />
+      <ellipse cx="84" cy="76" rx="30" ry="5" fill="#fff" opacity=".12" />
+    </svg>
+  );
+}
