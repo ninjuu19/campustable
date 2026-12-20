@@ -123,13 +123,21 @@ export async function writeAppState(fs: Firestore, k: string, value: unknown) {
   await fs.collection("app_state").doc(k).set({ value: JSON.parse(JSON.stringify(value)), updated_at: new Date().toISOString() });
 }
 
-/** Tell listening screens something changed. */
-export async function pingLive(fs: Firestore) {
+/** Tell listening screens something changed. Returns the new version stamp (null if the write failed). */
+export async function pingLive(fs: Firestore): Promise<string | null> {
+  const at = `${new Date().toISOString()}#${Math.random().toString(36).slice(2, 8)}`;
   try {
-    await fs.collection("live").doc("ping").set({ at: new Date().toISOString() });
+    await fs.collection("live").doc("ping").set({ at });
+    return at;
   } catch {
-    /* screens also poll */
+    return null; /* screens also poll */
   }
+}
+
+/** Current data version: the stamp of the last write anywhere. One document read. */
+export async function readVersion(fs: Firestore): Promise<string | null> {
+  const doc = await fs.collection("live").doc("ping").get();
+  return doc.exists ? String((doc.data() as { at?: string }).at ?? "") : null;
 }
 
 /** Replace all demo data with a fresh seed (ops "Reset demo" / first run). */

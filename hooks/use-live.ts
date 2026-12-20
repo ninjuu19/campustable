@@ -26,7 +26,8 @@ export function useLiveUrl<T>(url: string, pollMs = 5000) {
   const inflight = useRef(false);
 
   const refresh = useCallback(async () => {
-    if (inflight.current) return;
+    // a hidden tab doesn't poll; it refreshes the moment it's shown again
+    if (inflight.current || (typeof document !== "undefined" && document.hidden)) return;
     inflight.current = true;
     try {
       const res = await fetch(url, { cache: "no-store" });
@@ -42,17 +43,24 @@ export function useLiveUrl<T>(url: string, pollMs = 5000) {
     }
   }, [url]);
 
+  // With the Firestore listener pushing changes, the poll is only a slow safety net.
+  const useFirestore = state.meta?.store === "firebase";
+  const every = useFirestore ? Math.max(pollMs, 30_000) : pollMs;
   useEffect(() => {
     const first = setTimeout(refresh, 0);
-    const id = setInterval(refresh, pollMs);
+    const id = setInterval(refresh, every);
+    const onShow = () => {
+      if (!document.hidden) refresh();
+    };
+    document.addEventListener("visibilitychange", onShow);
     return () => {
       clearTimeout(first);
       clearInterval(id);
+      document.removeEventListener("visibilitychange", onShow);
     };
-  }, [refresh, pollMs]);
+  }, [refresh, every]);
 
   // Instant refresh via Firestore, loaded only when the server uses it and after first paint
-  const useFirestore = state.meta?.store === "firebase";
   useEffect(() => {
     if (!useFirestore) return;
     let unsub: (() => void) | undefined;
