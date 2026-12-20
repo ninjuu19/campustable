@@ -1,0 +1,11 @@
+# Never upload secrets or local-only files
+service-account.json
+*-firebase-adminsdk-*.json
+gemini-key.txt
+.env*
+!.env.example
+node_modules
+.next
+test-results
+playwright-report
+supabase

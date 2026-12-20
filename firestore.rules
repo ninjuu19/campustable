@@ -1,0 +1,16 @@
+rules_version = '2';
+
+// Swiggy Campus Table — every read and write goes through our Next.js server (Admin SDK,
+// which bypasses these rules) where roles are checked. Browsers may only listen to the
+// "live/ping" doc, which carries a timestamp and nothing else.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /live/ping {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

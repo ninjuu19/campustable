@@ -39,3 +39,15 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# tests
+/test-results/
+/playwright-report/
+!.env.example
+
+# Firebase service-account key (secret)
+service-account.json
+*-firebase-adminsdk-*.json
+
+# Gemini API key (secret)
+gemini-key.txt
