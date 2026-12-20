@@ -126,11 +126,11 @@ function LiveCount({ d }: { d: CommitteeData }) {
       {d.items.length === 0 && <p className="mt-2 text-sm text-ink-3">No add-ons yet. Students see the menu as soon as it&apos;s saved.</p>}
       <ul className="mt-3 divide-y divide-line text-sm">
         {d.items.slice(0, 8).map((i) => (
-          <li key={i.name} className="flex justify-between py-2">
-            <span>
+          <li key={i.name} className="flex justify-between gap-3 py-2">
+            <span className="min-w-0">
               {i.name} <span className="text-ink-3">· {i.restaurant}</span>
             </span>
-            <span className="tnum font-semibold">× {i.qty}</span>
+            <span className="tnum shrink-0 font-semibold">× {i.qty}</span>
           </li>
         ))}
       </ul>
