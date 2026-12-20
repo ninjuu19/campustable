@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { postJSON, type Meta } from "@/hooks/use-live";
 import { fmtClock } from "@/lib/format";
-import { ChaiGlass, Chilli, Coriander, Handi, LimeSlice, SamosaPlate, Sparkle, Thali } from "./food-art";
+import Image from "next/image";
 import { cn } from "./ui";
 
 const NAV = [
@@ -15,10 +15,10 @@ const NAV = [
   { href: "/ops", label: "Ops", icon: LayoutDashboard, role: "ops" },
 ];
 
-export function Wordmark() {
+export function Wordmark({ light }: { light?: boolean }) {
   return (
-    <Link href="/" className="flex shrink-0 items-center gap-2 whitespace-nowrap font-display text-[17px] font-extrabold text-ink">
-      <span aria-hidden className="grid size-8 place-items-center rounded-[10px] bg-brand-500 text-white">
+    <Link href="/" className={cn("flex shrink-0 items-center gap-2 whitespace-nowrap font-display text-lg", light ? "text-white" : "text-ink")}>
+      <span aria-hidden className="grid size-8 place-items-center rounded-lg bg-brand-500 text-ink">
         <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
           <path d="M4 11h16M6 11v7M18 11v7M8 7.5c0-1.4 1.8-2.5 4-2.5s4 1.1 4 2.5" />
         </svg>
@@ -32,11 +32,11 @@ export function ModePills({ meta }: { meta?: Meta }) {
   if (!meta) return null;
   return (
     <div className="flex items-center gap-1.5 whitespace-nowrap text-xs font-semibold">
-      <span className={cn("rounded-full px-2.5 py-1", meta.swiggyMode === "live" ? "bg-green-50 text-ok" : "bg-brand-50 text-brand-700")}>
+      <span className={cn("rounded-full px-2.5 py-1", meta.swiggyMode === "live" ? "bg-green-50 text-ok" : "bg-white/12 text-white")}>
         {meta.swiggyMode === "live" ? "Live Swiggy" : "Demo data"}
       </span>
       {meta.demoClock && (
-        <span role="status" aria-label={`Demo clock ${fmtClock(meta.demoClock)}`} className="tnum inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-ink px-2.5 py-1 text-white">
+        <span role="status" aria-label={`Demo clock ${fmtClock(meta.demoClock)}`} className="tnum inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-brand-500 px-2.5 py-1 text-ink">
           <Clock3 className="size-3" aria-hidden /> <span className="sr-only lg:not-sr-only">Demo clock</span> {fmtClock(meta.demoClock)}
         </span>
       )}
@@ -46,55 +46,12 @@ export function ModePills({ meta }: { meta?: Meta }) {
 
 type Tone = "mess" | "events" | "committee" | "ops";
 
-/** Each section wears the colour and food art it has on the landing page. */
-const TONES: Record<Tone, { band: string; text: string; sub: string; art: ReactNode }> = {
-  mess: {
-    band: "bg-[#ffd9b0]",
-    text: "text-ink",
-    sub: "text-ink-2",
-    art: (
-      <>
-        <Thali className="absolute -bottom-14 -right-10 w-36 rotate-[-6deg] sm:-bottom-16 sm:right-0 sm:w-52 md:right-[4%]" />
-        <ChaiGlass className="absolute right-[34%] top-4 hidden w-10 rotate-[-8deg] md:block" />
-      </>
-    ),
-  },
-  events: {
-    band: "bg-[#cfe9d6]",
-    text: "text-ink",
-    sub: "text-ink-2",
-    art: (
-      <>
-        <Handi className="absolute -bottom-12 -right-8 w-32 sm:-bottom-14 sm:right-0 sm:w-48 md:right-[4%]" />
-        <Sparkle className="absolute right-[30%] top-6 hidden w-4 md:block" />
-        <Coriander className="absolute right-[24%] bottom-4 hidden w-9 rotate-[18deg] lg:block" />
-      </>
-    ),
-  },
-  committee: {
-    band: "bg-brand-500",
-    text: "text-ink",
-    sub: "text-ink",
-    art: (
-      <>
-        <SamosaPlate className="absolute -bottom-12 -right-12 w-44 rotate-[6deg] sm:-bottom-14 sm:right-0 sm:w-60 md:right-[4%]" />
-        <Chilli className="absolute right-[32%] top-5 hidden w-12 rotate-[-25deg] md:block" />
-        <LimeSlice className="absolute right-[26%] bottom-5 hidden w-7 lg:block" />
-      </>
-    ),
-  },
-  ops: {
-    band: "bg-ink",
-    text: "text-white",
-    sub: "text-white/75",
-    art: (
-      <>
-        <ChaiGlass className="absolute -bottom-6 right-4 w-14 rotate-[8deg] sm:right-[6%] sm:w-20" />
-        <Sparkle className="absolute right-[18%] top-6 hidden w-3 sm:block" />
-        <Sparkle className="absolute right-[30%] bottom-8 hidden w-2.5 md:block" />
-      </>
-    ),
-  },
+/** Each section opens on a photo of the food it is about, darkened so the white headline reads. */
+const TONES: Record<Tone, { photo: string; pos: string }> = {
+  mess: { photo: "/food/mess-thali.webp", pos: "object-[50%_55%]" },
+  events: { photo: "/food/chole-bhature.webp", pos: "object-center" },
+  committee: { photo: "/food/rajma-chawal.webp", pos: "object-center" },
+  ops: { photo: "/food/masala-chai.webp", pos: "object-[50%_40%]" },
 };
 
 const WIDTH = { narrow: "max-w-xl", medium: "max-w-3xl", wide: "max-w-7xl" } as const;
@@ -129,11 +86,11 @@ export function AppShell({
     router.push("/");
   };
   return (
-    <div className="min-h-dvh pb-24 md:pb-12">
-      <header className="sticky top-0 z-30 border-b border-line bg-card">
+    <div className="min-h-dvh bg-stone pb-24 md:pb-12">
+      <header className="sticky top-0 z-30 bg-ink text-white">
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 md:gap-6">
-          <Wordmark />
-          <nav aria-label="Sections" className="hidden rounded-full bg-paper p-1 md:flex">
+          <Wordmark light />
+          <nav aria-label="Sections" className="hidden rounded-lg bg-white/10 p-1 md:flex">
             {NAV.map(({ href, label, icon: Icon, role: r }) => {
               const active = path.startsWith(href);
               const mine = !role || role === r;
@@ -143,8 +100,8 @@ export function AppShell({
                   href={href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition-colors duration-150",
-                    active ? "bg-card text-ink shadow-[0_1px_3px_rgb(0_0_0/0.12)]" : mine ? "text-ink-2 hover:text-ink" : "text-ink-3 hover:text-ink",
+                    "inline-flex h-9 items-center gap-1.5 rounded-md px-4 text-sm font-semibold transition-colors duration-150",
+                    active ? "bg-brand-500 text-ink" : mine ? "text-white/85 hover:text-white" : "text-white/60 hover:text-white",
                   )}
                 >
                   <Icon className="size-4" aria-hidden />
@@ -158,7 +115,7 @@ export function AppShell({
             {meta?.viewer && (
               <button
                 onClick={switchOut}
-                className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-sm font-semibold text-ink-2 transition-colors hover:bg-paper hover:text-ink"
+                className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-semibold text-white/85 transition-colors hover:bg-white/10 hover:text-white"
                 aria-label="Switch role"
               >
                 <LogOut className="size-4" aria-hidden />
@@ -169,22 +126,21 @@ export function AppShell({
         </div>
       </header>
 
-      <section className={cn("relative isolate overflow-hidden", t.band)}>
-        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-          {t.art}
-        </div>
-        <div className={cn("mx-auto px-4 pb-8 pt-6 md:pb-10 md:pt-8", w)}>
+      <section className="relative isolate overflow-hidden bg-ink text-white">
+        <Image src={t.photo} alt="" fill priority sizes="100vw" className={cn("-z-20 object-cover", t.pos)} />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(0_0_0/0.82),rgb(0_0_0/0.55)_55%,rgb(0_0_0/0.35))]" />
+        <div className={cn("mx-auto px-4 pb-8 pt-7 md:pb-12 md:pt-10", w)}>
           {back && (
-            <Link href={back.href} className={cn("mb-3 inline-flex items-center gap-1 text-sm font-semibold hover:underline hover:underline-offset-4", t.sub)}>
+            <Link href={back.href} className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-white/85 hover:text-white hover:underline hover:underline-offset-4">
               <ArrowLeft className="size-4" aria-hidden /> {back.label}
             </Link>
           )}
-          <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 pr-24 sm:pr-40 md:pr-0">
+          <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
             <div className="min-w-0">
-              <h1 className={cn("brush text-[1.8rem] md:text-4xl", t.text)}>{title}</h1>
-              {sub && <p className={cn("mt-1.5 max-w-prose text-[15px] font-medium", t.sub)}>{sub}</p>}
+              <h1 className="brush text-[2rem] text-white [text-shadow:0_3px_20px_rgb(0_0_0/0.4)] md:text-5xl">{title}</h1>
+              {sub && <p className="mt-2 max-w-prose text-[15px] font-medium text-white/90">{sub}</p>}
             </div>
-            {aside && <div className="shrink-0 md:mr-[clamp(0px,14vw,15rem)]">{aside}</div>}
+            {aside && <div className="shrink-0 rounded-xl bg-white px-4 py-3 text-ink shadow-lg">{aside}</div>}
           </div>
         </div>
       </section>
@@ -203,7 +159,7 @@ export function AppShell({
                   aria-current={active ? "page" : undefined}
                   className={cn("flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-semibold", active ? "text-ink" : mine ? "text-ink-3" : "text-ink-3/60")}
                 >
-                  <span className={cn("grid h-7 w-12 place-items-center rounded-full transition-colors", active && "bg-brand-500")}>
+                  <span className={cn("grid h-7 w-12 place-items-center rounded-lg transition-colors", active && "bg-brand-500")}>
                     <Icon className="size-5" aria-hidden />
                   </span>
                   {label}

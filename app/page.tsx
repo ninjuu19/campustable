@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Wordmark } from "@/components/app-shell";
 import { KitchenRow, type KitchenCard } from "@/components/kitchen-row";
 import { LandingHero } from "@/components/landing-hero";
+import { FoodPhoto, type Dish } from "@/components/food-photo";
 import { Splash } from "@/components/splash";
 import { RoleLink } from "@/components/role-link";
 import { RoleSwitcher } from "@/components/role-switcher";
@@ -41,6 +42,7 @@ const kitchens: KitchenCard[] = [...DEMO_RESTAURANTS]
     nonveg: r.tags.includes("nonveg") || r.tags.includes("egg"),
   }));
 
+
 export default function Home() {
   return (
     <div className="min-h-dvh bg-card">
@@ -49,8 +51,8 @@ export default function Home() {
       <main>
         <div className="bg-stone">
           {/* big scroll moment, like a menu shouting at you */}
-          <section aria-label="Hungry?" className="relative isolate overflow-hidden px-4 pb-14 pt-12 text-center md:pb-20 md:pt-20">
-            <Splash kind="asterisk" className="pointer-events-none absolute -z-10 hidden w-28 md:block md:right-[12%] md:top-6 md:w-40" />
+          <section aria-label="Hungry?" className="relative isolate overflow-hidden px-4 pb-12 pt-14 text-center md:pb-16 md:pt-20">
+            <Splash kind="asterisk" className="pointer-events-none absolute -z-10 hidden w-28 md:block md:right-[6%] md:top-4 md:w-36" />
             <p className="brush scroll-grow mx-auto text-[21vw] leading-none text-brand-500 md:text-[15rem]">Hungry?</p>
             <p className="mx-auto mt-4 max-w-xl text-lg text-ink/85 md:text-xl">
               Order by 4 pm, eat at 8. Or feed 120 people through a 24-hour hackathon. Nearby kitchens cook to count and deliver to one spot.
@@ -72,6 +74,7 @@ export default function Home() {
               title="Mess Top-Up"
               text="Mess dinner light on protein again? Add a ₹30–70 extra before 4 pm. It comes with everyone else's to the mess door, and you collect it with a 4-digit code."
               cta="Add to tonight's dinner"
+              dish="ramen"
             />
             <FlowPanel
               role="organiser"
@@ -80,12 +83,13 @@ export default function Home() {
               title="Event Planner"
               text="Feeding 25 at a club meet or 120 through a 24-hour hackathon? Poll diets in seconds, get a timed meal plan within budget, approve once, track it all."
               cta="Plan an event"
+              dish="pizza"
             />
           </div>
         </section>
 
         <section aria-labelledby="how-title" className="mx-auto max-w-7xl px-4 pt-16">
-          <h2 id="how-title" className="brush text-3xl md:text-4xl">
+          <h2 id="how-title" className="scroll-mt-6 brush text-3xl md:text-4xl">
             How it works
           </h2>
           <div className="mt-8 grid gap-10 lg:grid-cols-2">
@@ -169,14 +173,19 @@ function Steps({ label, steps }: { label: string; steps: { icon: React.Component
   );
 }
 
-function FlowPanel({ role, href, tag, title, text, cta }: { role: string; href: string; tag: string; title: string; text: string; cta: string }) {
+function FlowPanel({ role, href, tag, title, text, cta, dish }: { role: string; href: string; tag: string; title: string; text: string; cta: string; dish: Dish }) {
   return (
-    <RoleLink role={role} href={href} label={`${title}: ${cta}`} className="block w-full rounded-3xl bg-ink p-6 text-white md:p-8">
+    <RoleLink role={role} href={href} label={`${title}: ${cta}`} className="group block w-full overflow-hidden rounded-3xl bg-ink text-white">
+      <span className="relative block aspect-[16/8] overflow-hidden">
+        <FoodPhoto dish={dish} sizes="(min-width: 768px) 600px, 100vw" className="absolute inset-0 rounded-none shadow-none transition-transform duration-500 group-hover:scale-105" />
+      </span>
+      <span className="block p-6 md:p-8">
       <span className="block text-sm font-semibold text-white/70">{tag}</span>
       <span className="brush mt-1 block text-3xl text-brand-500 md:text-4xl">{title}</span>
       <span className="mt-3 block max-w-xl text-[15px] text-white/85">{text}</span>
-      <span className="mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-brand-500 px-5 text-sm font-semibold text-ink">
+      <span className="mt-5 inline-flex h-12 items-center gap-2 rounded-lg bg-brand-500 px-5 font-display text-base uppercase tracking-wide text-ink">
         {cta} <ArrowRight className="size-4" aria-hidden />
+      </span>
       </span>
     </RoleLink>
   );

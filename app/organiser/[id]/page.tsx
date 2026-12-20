@@ -1,4 +1,5 @@
 "use client";
+import { DishThumb } from "@/components/food-photo";
 import { AlertTriangle, Check, ChevronDown, Clock3, Copy, RefreshCw, Repeat2, ShieldCheck, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
@@ -321,7 +322,8 @@ function PlanStep({ d, refresh, onApproved }: { d: EventData; refresh: () => voi
                         </div>
                         <ul className="divide-y divide-line text-sm">
                           {k.items.map((i) => (
-                            <li key={`${i.menuItemId}-${i.dietTag}`} className="flex items-center gap-2 px-3 py-2">
+                            <li key={`${i.menuItemId}-${i.dietTag}`} className="flex items-center gap-3 px-3 py-2">
+                              <DishThumb name={i.name} className="size-10" />
                               <span className="flex-1">
                                 {i.name} <span className="text-ink-3">× {i.qty}</span>
                                 {i.confirmWithRestaurant && <span className="ml-2 rounded bg-amber-50 px-1.5 py-0.5 text-[11px] font-semibold text-warn">Confirm with restaurant</span>}

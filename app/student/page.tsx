@@ -1,4 +1,5 @@
 "use client";
+import { DishThumb, FoodPhoto, dishFor } from "@/components/food-photo";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, Check, ChevronRight, Minus, PackageCheck, Plus, Sparkles, Timer } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -100,7 +101,9 @@ function Tonight({ d, onNext }: { d: StudentData; onNext: () => void }) {
   const open = m.isOpen && new Date(m.cutoffAt).getTime() > nowMs;
   return (
     <div className="space-y-4">
-      <Card className="p-5">
+      <Card className="overflow-hidden">
+        <FoodPhoto dish={dishFor(m.items.join(" ")) ?? "mess-thali"} sizes="(min-width: 640px) 576px, 100vw" className="aspect-[16/7] rounded-none shadow-none" />
+        <div className="p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-display text-xl font-bold">Tonight&apos;s mess</h2>
           <CutoffChip cutoffAt={m.cutoffAt} nowMs={nowMs} open={m.isOpen} />
@@ -113,6 +116,7 @@ function Tonight({ d, onNext }: { d: StudentData; onNext: () => void }) {
           ))}
         </ul>
         <p className="mt-4 text-xs text-ink-3">Menu entered by mess committee</p>
+        </div>
       </Card>
       {d.orders.length > 0 ? (
         <Button size="lg" onClick={onNext}>
@@ -243,6 +247,7 @@ function Suggest({ d, onBack, onDone }: { d: StudentData; onBack: () => void; on
               className="group w-full rounded-[var(--radius-card)] border border-line bg-card p-4 text-left transition-colors duration-150 hover:border-ink disabled:opacity-60 disabled:hover:border-line"
             >
               <div className="flex items-start gap-3">
+                <DishThumb name={s.name} className="size-16" />
                 <DietDot veg={s.isVeg} className="mt-1" />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline justify-between gap-2">

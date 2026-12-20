@@ -63,7 +63,7 @@ export default function OpsPage() {
       width="wide"
       title={d ? `${d.hostel}, tonight${d.meal ? ` · ${MEAL_LABEL[d.meal]}` : ""}` : "Ops dashboard"}
       sub="Add-ons, kitchen batches and Swiggy orders for the evening, on one board."
-      aside={d && <p className="tnum rounded-full bg-white/10 px-3 py-1.5 text-sm font-semibold text-white">Now {fmtClock(d.now)}</p>}
+      aside={d && <p className="tnum text-sm font-semibold text-ink">Now {fmtClock(d.now)}</p>}
     >
       {live.loading && !d ? (
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">

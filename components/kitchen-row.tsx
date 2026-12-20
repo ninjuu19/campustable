@@ -1,9 +1,22 @@
 "use client";
+import { FoodPhoto, type Dish } from "./food-photo";
 import { ArrowLeft, ArrowRight, Clock3 } from "lucide-react";
 import { useRef } from "react";
 import { DietDot } from "./ui";
 
 export type KitchenCard = { id: string; name: string; cuisines: string[]; open: boolean; mins: number; minOrder: number; veg: boolean; nonveg: boolean };
+
+/** Which photo stands in for each demo kitchen. */
+const PHOTO: Record<string, Dish> = {
+  rst_101: "iced-coffee",
+  rst_102: "sandwich",
+  rst_103: "paneer-tikka",
+  rst_104: "mess-thali",
+  rst_105: "biryani",
+  rst_106: "poha",
+  rst_107: "salad-bowl",
+  rst_108: "ramen",
+};
 
 export function KitchenRow({ kitchens }: { kitchens: KitchenCard[] }) {
   const ref = useRef<HTMLUListElement>(null);
@@ -32,8 +45,8 @@ export function KitchenRow({ kitchens }: { kitchens: KitchenCard[] }) {
           return (
             <li key={k.id} className="group w-[72%] shrink-0 snap-start sm:w-[44%] md:w-[30%] lg:w-[23%]">
               <div className={k.open ? "" : "opacity-60"}>
-                <div className="relative grid aspect-[16/10] place-items-center overflow-hidden rounded-2xl border border-ink/10 bg-white px-4 text-center">
-                  <span className="font-display text-3xl leading-tight text-brand-700 transition-transform duration-300 group-hover:scale-105">{k.cuisines[0] ?? k.name}</span>
+                <div className="relative aspect-[16/10] overflow-hidden rounded-2xl">
+                  <FoodPhoto dish={PHOTO[k.id] ?? "pasta"} sizes="(min-width: 1024px) 300px, 70vw" className="absolute inset-0 rounded-2xl shadow-none transition-transform duration-500 group-hover:scale-105" />
                   {!k.open && <span className="absolute left-3 top-3 rounded-full bg-ink px-2.5 py-1 text-xs font-semibold text-white">Closed now</span>}
                 </div>
                 <div className="mt-3 flex items-start justify-between gap-3">

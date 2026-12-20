@@ -1,4 +1,5 @@
 "use client";
+import { FoodPhoto } from "@/components/food-photo";
 import { CalendarPlus, ChevronRight, Repeat2, Sparkles, Users } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -77,11 +78,12 @@ export default function OrganiserPage() {
             </Card>
           )}
           <ul className="space-y-3">
-            {d.events.map((e) => (
+            {d.events.map((e, n) => (
               <li key={e.id}>
                 <Link href={`/organiser/${e.id}`} className="group block rounded-[var(--radius-card)] border border-line bg-card p-4 transition-colors duration-150 hover:border-ink">
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
+                  <div className="flex items-start justify-between gap-3">
+                    <FoodPhoto dish={(["chole-bhature", "samosa", "puri-sabzi", "veg-pulao"] as const)[n % 4]} sizes="80px" className="size-16 shrink-0 rounded-xl shadow-none sm:size-20" />
+                    <div className="min-w-0 flex-1">
                       <p className="font-display text-lg font-bold">{e.name}</p>
                       <p className="text-sm text-ink-3">
                         {fmtDay(e.startsAt)} · {e.dropLabel}
