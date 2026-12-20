@@ -181,7 +181,7 @@ export function AppShell({
           )}
           <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 pr-24 sm:pr-40 md:pr-0">
             <div className="min-w-0">
-              <h1 className={cn("font-display text-[1.75rem] font-extrabold leading-tight tracking-[-0.03em] md:text-4xl", t.text)}>{title}</h1>
+              <h1 className={cn("brush text-[2.1rem] md:text-5xl", t.text)}>{title}</h1>
               {sub && <p className={cn("mt-1.5 max-w-prose text-[15px] font-medium", t.sub)}>{sub}</p>}
             </div>
             {aside && <div className="shrink-0 md:mr-[clamp(0px,14vw,15rem)]">{aside}</div>}
