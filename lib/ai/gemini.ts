@@ -33,6 +33,19 @@ const exhausted = new Map<string, number>(); // model → time its quota ran out
 const EXHAUSTED_FOR_MS = 15 * 60_000;
 
 /**
+ * Keep "thinking" short: these are structured lookups against a given menu, and default
+ * (HIGH) thinking on Gemini 3 models can take longer than the page should wait.
+ * Gemini 3+: thinkingLevel LOW; Gemini 2.5: thinkingBudget 0; other models: default.
+ */
+function thinkingFor(model: string): Record<string, unknown> | undefined {
+  const v = Number(/gemini-(\d+(?:\.\d+)?)/.exec(model)?.[1] ?? NaN);
+  if (v >= 3) return { thinkingLevel: "LOW" };
+  if (v >= 2.5) return { thinkingBudget: 0 };
+  return undefined;
+}
+const noThinkingConfig = new Set<string>(); // models that refused the setting
+
+/**
  * Models to try, best first: GEMINI_MODEL if set; otherwise what this key can call
  * (models.list, cached): newest full Flash, then Flash-Lite, then other free text models.
  * A retired or quota-limited model never breaks the planner: we move down the list.
@@ -107,6 +120,7 @@ export async function generateStructured<T>(args: {
             responseMimeType: "application/json",
             responseJsonSchema: jsonSchema,
             temperature: 0.3,
+            ...(thinkingFor(model) && !noThinkingConfig.has(model) ? { thinkingConfig: thinkingFor(model) } : {}),
           },
         }),
         new Promise<never>((_, rej) => setTimeout(() => rej(new Error("Gemini timed out")), left)),
@@ -122,11 +136,17 @@ export async function generateStructured<T>(args: {
         exhausted.set(model, Date.now());
         continue; // quota is per model: try the next one
       }
+      if (/thinking/i.test(lastMsg) && /400|invalid|unsupported|not supported/i.test(lastMsg) && !noThinkingConfig.has(model)) {
+        noThinkingConfig.add(model); // retry this model without the thinking setting next time
+        candidates = candidates ? [model, ...candidates.filter((m) => m !== model)] : candidates;
+        continue;
+      }
       if (/not found|404|not supported/i.test(lastMsg)) {
         candidates = null; // the list changed: look it up again next time
         continue;
       }
-      break; // timeouts, bad key, etc. won't be fixed by another model
+      if (/timed out/i.test(lastMsg)) continue; // a lighter model may still answer in the time left
+      break; // bad key, etc. won't be fixed by another model
     }
   }
   return fail(lastMsg);

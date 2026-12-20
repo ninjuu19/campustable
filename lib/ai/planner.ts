@@ -117,9 +117,13 @@ export async function planEvent(args: {
       ...menu.map((m) => menuLine(m, open.find((r) => r.id === m.restaurantId))),
     ].join("\n"),
     schema: MealPlanSchema.omit({ source: true, total: true, perHead: true }),
-    timeoutMs: 40_000,
+    timeoutMs: 50_000,
   });
-  if ("error" in res) return rules();
+  if ("error" in res) {
+    // keep the reason on the plan itself: the next request may land on another server instance
+    const r = rules();
+    return { ...r, warnings: [...r.warnings, `Gemini didn't answer (${res.error.replace(/\s+/g, " ").slice(0, 120)}); showing the rule-based plan.`] };
+  }
   const checked = validatePlan({ ...res.data, total: 0, perHead: 0, source: "gemini" }, args);
   if (!checked.ok) {
     const r = rules();
