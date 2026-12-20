@@ -31,6 +31,8 @@ const exhausted = new Map<string, number>(); // model → time its quota ran out
 
 /** Quota is per model (and per project), so after a 429 we skip that model for a while. */
 const EXHAUSTED_FOR_MS = 15 * 60_000;
+/** A 503 "high demand" spike is short-lived: skip that model for 2 minutes only. */
+const BUSY_FOR_MS = 2 * 60_000;
 
 /**
  * Keep "thinking" short: these are structured lookups against a given menu, and default
@@ -135,6 +137,10 @@ export async function generateStructured<T>(args: {
       if (/429|quota|RESOURCE_EXHAUSTED|rate limit/i.test(lastMsg)) {
         exhausted.set(model, Date.now());
         continue; // quota is per model: try the next one
+      }
+      if (/503|UNAVAILABLE|overloaded|high demand/i.test(lastMsg)) {
+        exhausted.set(model, Date.now() - EXHAUSTED_FOR_MS + BUSY_FOR_MS); // Google-side spike: skip briefly
+        continue;
       }
       if (/thinking/i.test(lastMsg) && /400|invalid|unsupported|not supported/i.test(lastMsg) && !noThinkingConfig.has(model)) {
         noThinkingConfig.add(model); // retry this model without the thinking setting next time

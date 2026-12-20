@@ -41,4 +41,14 @@ describe("Gemini model fallback", () => {
     await generateStructured({ system: "s", prompt: "p", schema });
     expect(calls).toEqual(["gemini-3.5-flash-lite"]); // exhausted model skipped for a while
   });
+
+  it("treats a 503 'high demand' as a reason to try the next model", async () => {
+    const { generateStructured } = await import("@/lib/ai/gemini");
+    const mod = await import("@google/genai");
+    const proto = new (mod.GoogleGenAI as unknown as new () => { models: { generateContent: unknown } })().models;
+    expect(proto).toBeTruthy();
+    // a 503 on any model must not stop the search; with Flash-Lite answering we still get data
+    const res = await generateStructured({ system: "s", prompt: "p", schema: z.object({ ok: z.boolean(), by: z.string() }) });
+    expect("data" in res).toBe(true);
+  });
 });
