@@ -7,7 +7,7 @@ import { postJSON } from "@/hooks/use-live";
 import { cn } from "./ui";
 
 /** The table spread behind the headline: six dishes tiled edge to edge, darkened so the type reads. */
-const SPREAD = ["chole-bhature", "paneer-tikka", "biryani", "mess-thali", "matar-paneer", "poha"] as const;
+const SPREAD = ["biryani", "paneer-tikka", "mess-thali", "matar-paneer"] as const;
 
 const BUTTON = "inline-flex h-14 items-center justify-center rounded-lg px-6 font-display text-lg uppercase tracking-wide transition-transform hover:-translate-y-0.5 disabled:opacity-70 md:h-16 md:px-8 md:text-xl";
 
@@ -31,10 +31,10 @@ export function LandingHero() {
   return (
     <section aria-labelledby="hero-title" className="relative isolate flex min-h-[92svh] flex-col overflow-hidden bg-ink text-white">
       {/* food spread */}
-      <div aria-hidden className="absolute inset-0 -z-20 grid grid-cols-2 grid-rows-3 md:grid-cols-3 md:grid-rows-2">
+      <div aria-hidden className="absolute inset-0 -z-20 grid grid-cols-2 grid-rows-2">
         {SPREAD.map((d, i) => (
           <div key={d} className="relative overflow-hidden">
-            <Image src={`/food/${d}.webp`} alt="" fill priority={i < 3} sizes="(min-width: 768px) 34vw, 50vw" className="scale-110 object-cover" />
+            <Image src={`/food/${d}.webp`} alt="" fill priority sizes="50vw" className="scale-110 object-cover" />
           </div>
         ))}
       </div>
