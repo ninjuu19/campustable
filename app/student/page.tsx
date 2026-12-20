@@ -39,7 +39,12 @@ export default function StudentPage() {
   const current: Step = step ?? (d?.orders.length ? "pickup" : "tonight");
 
   return (
-    <AppShell meta={live.meta} title="Mess Top-Up">
+    <AppShell
+      meta={live.meta}
+      tone="mess"
+      title="Mess top-up"
+      sub={d?.menu ? `${d.hostel?.name ?? "Your hostel"} · ${MEAL_LABEL[d.menu.meal]} ${fmtClock(d.menu.mealTime)}` : "Add a protein or shake to tonight's mess"}
+    >
       {live.loading && !d ? (
         <LoadingCards />
       ) : live.error && !d ? (
@@ -95,24 +100,19 @@ function Tonight({ d, onNext }: { d: StudentData; onNext: () => void }) {
   const open = m.isOpen && new Date(m.cutoffAt).getTime() > nowMs;
   return (
     <div className="space-y-4">
-      <Card className="overflow-hidden">
-        <div className="bg-brand-500 px-5 pb-5 pt-4 text-ink">
-          <p className="text-sm font-semibold">Tonight&apos;s mess</p>
-          <h2 className="mt-1 font-display text-2xl font-extrabold">
-            {d.hostel?.name} · {MEAL_LABEL[m.meal]} {fmtClock(m.mealTime)}
-          </h2>
-        </div>
-        <div className="space-y-4 p-5">
-          <ul className="flex flex-wrap gap-2" aria-label="Menu items">
-            {m.items.map((i) => (
-              <li key={i} className="rounded-full border border-line bg-paper px-3 py-1.5 text-[15px] font-medium capitalize">
-                {i}
-              </li>
-            ))}
-          </ul>
+      <Card className="p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-display text-xl font-bold">Tonight&apos;s mess</h2>
           <CutoffChip cutoffAt={m.cutoffAt} nowMs={nowMs} open={m.isOpen} />
-          <p className="text-xs text-ink-3">Menu entered by mess committee</p>
         </div>
+        <ul className="mt-4 flex flex-wrap gap-2" aria-label="Menu items">
+          {m.items.map((i) => (
+            <li key={i} className="rounded-full bg-paper px-3.5 py-1.5 text-[15px] font-semibold capitalize">
+              {i}
+            </li>
+          ))}
+        </ul>
+        <p className="mt-4 text-xs text-ink-3">Menu entered by mess committee</p>
       </Card>
       {d.orders.length > 0 ? (
         <Button size="lg" onClick={onNext}>
@@ -212,15 +212,15 @@ function Suggest({ d, onBack, onDone }: { d: StudentData; onBack: () => void; on
   return (
     <div className="space-y-4">
       <BackLink onClick={onBack} label="Tonight's mess" />
-      <div className="flex items-end justify-between gap-3">
-        <div>
-          <p className="flex items-center gap-1.5 text-sm font-semibold text-brand-700">
-            <Sparkles className="size-4" aria-hidden /> AI suggests
-          </p>
-          <h2 className="font-display text-2xl font-extrabold">{data?.headline ?? "Add some protein?"}</h2>
-          <p className="text-sm text-ink-3">For {d.menu!.items.join(", ").toLowerCase()} tonight</p>
+      <div>
+        <h2 className="font-display text-2xl font-extrabold tracking-[-0.02em]">{data?.headline ?? "Add some protein?"}</h2>
+        <p className="mt-1 text-sm text-ink-3">Picked to go with {d.menu!.items.join(", ").toLowerCase()} tonight</p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Badge tone="ink">
+            <Sparkles className="size-3.5" aria-hidden /> AI suggestions
+          </Badge>
+          <CutoffChip cutoffAt={d.menu!.cutoffAt} nowMs={nowMs} open={d.menu!.isOpen} />
         </div>
-        <CutoffChip cutoffAt={d.menu!.cutoffAt} nowMs={nowMs} open={d.menu!.isOpen} />
       </div>
       {err && <ErrorState message={err} />}
       {!data && !err && (
@@ -240,7 +240,7 @@ function Suggest({ d, onBack, onDone }: { d: StudentData; onBack: () => void; on
                 setPick(s);
                 setQty(1);
               }}
-              className="w-full rounded-[var(--radius-card)] border border-line bg-card p-4 text-left shadow-[var(--shadow-card)] transition hover:border-brand-200 hover:shadow-[var(--shadow-lift)] disabled:opacity-60"
+              className="group w-full rounded-[var(--radius-card)] border border-line bg-card p-4 text-left transition-colors duration-150 hover:border-ink disabled:opacity-60 disabled:hover:border-line"
             >
               <div className="flex items-start gap-3">
                 <DietDot veg={s.isVeg} className="mt-1" />
@@ -252,6 +252,7 @@ function Suggest({ d, onBack, onDone }: { d: StudentData; onBack: () => void; on
                   <p className="text-sm text-ink-3">{s.restaurantName}</p>
                   <p className="mt-1.5 text-sm text-ink-2">{s.reason}</p>
                 </div>
+                <ChevronRight className="mt-0.5 size-5 shrink-0 text-ink-3 transition-transform group-hover:translate-x-0.5 group-hover:text-ink" aria-hidden />
               </div>
             </button>
           </li>
@@ -263,14 +264,14 @@ function Suggest({ d, onBack, onDone }: { d: StudentData; onBack: () => void; on
 
 function Stepper({ value, onChange }: { value: number; onChange: (n: number) => void }) {
   return (
-    <div className="flex items-center gap-1 rounded-xl border border-line p-1">
-      <button aria-label="Fewer" onClick={() => onChange(Math.max(1, value - 1))} className="grid size-9 place-items-center rounded-lg hover:bg-brand-50" disabled={value <= 1}>
+    <div className="flex items-center gap-1 rounded-full bg-paper p-1">
+      <button aria-label="Fewer" onClick={() => onChange(Math.max(1, value - 1))} className="grid size-9 place-items-center rounded-full bg-card shadow-[0_1px_3px_rgb(0_0_0/0.12)] disabled:opacity-40 disabled:shadow-none" disabled={value <= 1}>
         <Minus className="size-4" />
       </button>
       <span className="tnum w-6 text-center font-semibold" aria-live="polite">
         {value}
       </span>
-      <button aria-label="More" onClick={() => onChange(Math.min(3, value + 1))} className="grid size-9 place-items-center rounded-lg hover:bg-brand-50" disabled={value >= 3}>
+      <button aria-label="More" onClick={() => onChange(Math.min(3, value + 1))} className="grid size-9 place-items-center rounded-full bg-card shadow-[0_1px_3px_rgb(0_0_0/0.12)] disabled:opacity-40 disabled:shadow-none" disabled={value >= 3}>
         <Plus className="size-4" />
       </button>
     </div>
@@ -334,7 +335,7 @@ function Pickup({ d, onAddMore, onBack }: { d: StudentData; onAddMore: () => voi
             const done = i <= idx;
             return (
               <li key={s.key} className="flex items-center gap-3">
-                <span className={cn("grid size-6 place-items-center rounded-full border-2", done ? "border-brand-500 bg-brand-500 text-white" : "border-line text-transparent")}>
+                <span className={cn("grid size-6 place-items-center rounded-full border-2", done ? "border-brand-500 bg-brand-500 text-ink" : "border-line text-transparent")}>
                   <Check className="size-3.5" aria-hidden />
                 </span>
                 <span className={cn("text-[15px]", done ? "font-semibold" : "text-ink-3")}>{s.label}</span>

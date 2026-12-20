@@ -1,11 +1,11 @@
 "use client";
-import { AlertTriangle, ArrowLeft, Check, ChevronDown, Clock3, Copy, RefreshCw, Repeat2, ShieldCheck, Sparkles } from "lucide-react";
+import { AlertTriangle, Check, ChevronDown, Clock3, Copy, RefreshCw, Repeat2, ShieldCheck, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { QRCodeSVG } from "qrcode.react";
 import { Suspense, useState } from "react";
 import { AppShell, ErrorState, RoleGate } from "@/components/app-shell";
-import { Badge, Button, Card, DietDot, Skeleton, cn } from "@/components/ui";
+import { Badge, Button, Card, DietDot, Segmented, Skeleton, cn } from "@/components/ui";
 import { postJSON, useLiveUrl } from "@/hooks/use-live";
 import { fmtClock, fmtDay, inr } from "@/lib/format";
 
@@ -43,40 +43,37 @@ function EventScreen() {
   const current: Step = step ?? (d?.plan?.status === "approved" ? "track" : d?.plan ? "plan" : "poll");
 
   return (
-    <AppShell meta={live.meta} title="Event planner">
+    <AppShell
+      meta={live.meta}
+      tone="events"
+      width="medium"
+      back={{ href: "/organiser", label: "Events" }}
+      title={d?.event.name ?? "Event planner"}
+      sub={
+        d && (
+          <>
+            <span className="tnum">{d.event.headcount}</span> people · <span className="tnum">{inr(d.event.budget)}</span> · {fmtDay(d.event.startsAt)} → {fmtDay(d.event.endsAt)} · {d.event.dropLabel}
+          </>
+        )
+      }
+    >
       {live.loading && !d ? (
         <Skeleton className="h-64" />
       ) : live.error && !d ? (
         <RoleGate need="organiser" error={live.error} status={live.status} />
       ) : d ? (
         <div className="space-y-5">
-          <Link href="/organiser" className="inline-flex items-center gap-1 text-sm font-semibold text-ink-3 hover:text-ink">
-            <ArrowLeft className="size-4" aria-hidden /> Events
-          </Link>
-          <header>
-            <h2 className="font-display text-2xl font-extrabold">{d.event.name}</h2>
-            <p className="text-sm text-ink-3">
-              {d.event.headcount} people · {inr(d.event.budget)} · {fmtDay(d.event.startsAt)} → {fmtDay(d.event.endsAt)} · {d.event.dropLabel}
-            </p>
-          </header>
-          <nav className="grid grid-cols-3 gap-1 rounded-xl bg-line/60 p-1" aria-label="Steps">
-            {(
-              [
-                ["poll", "Diet poll"],
-                ["plan", "AI plan"],
-                ["track", "Order & track"],
-              ] as [Step, string][]
-            ).map(([s, label], i) => (
-              <button
-                key={s}
-                onClick={() => setStep(s)}
-                aria-current={current === s ? "step" : undefined}
-                className={cn("h-10 rounded-lg text-sm font-semibold", current === s ? "bg-card text-ink shadow-[var(--shadow-card)]" : "text-ink-3")}
-              >
-                {i + 2}. {label}
-              </button>
-            ))}
-          </nav>
+          <Segmented
+            kind="tab"
+            label="Planning steps"
+            value={current}
+            onChange={setStep}
+            options={[
+              ["poll", "Diet poll"],
+              ["plan", "AI plan"],
+              ["track", "Order & track"],
+            ]}
+          />
           {current === "poll" && <PollStep d={d} refresh={live.refresh} onNext={() => setStep("plan")} />}
           {current === "plan" && <PlanStep d={d} refresh={live.refresh} onApproved={() => setStep("track")} />}
           {current === "track" && <TrackStep d={d} refresh={live.refresh} demo={live.meta?.swiggyMode !== "live"} />}
@@ -121,8 +118,8 @@ function PollStep({ d, refresh, onNext }: { d: EventData; refresh: () => void; o
   return (
     <div className="space-y-4">
       <Card className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
-        <div className="self-start rounded-xl border border-line bg-white p-2">
-          <QRCodeSVG value={link} size={120} aria-label="QR code for the diet poll" />
+        <div className="self-start rounded-xl bg-paper p-2.5">
+          <QRCodeSVG value={link} size={120} bgColor="#f6f6f6" fgColor="#111111" aria-label="QR code for the diet poll" />
         </div>
         <div className="min-w-0 flex-1">
           <p className="text-sm text-ink-3">10-second diet poll · share with attendees</p>
@@ -139,7 +136,7 @@ function PollStep({ d, refresh, onNext }: { d: EventData; refresh: () => void; o
             >
               {copied ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />} {copied ? "Copied" : "Copy link"}
             </Button>
-            <Link href={`/poll/${d.event.pollToken}`} target="_blank" className="grid h-9 place-items-center rounded-xl px-3 text-sm font-semibold text-brand-700 hover:bg-brand-50">
+            <Link href={`/poll/${d.event.pollToken}`} target="_blank" className="grid h-9 place-items-center rounded-lg px-3 text-sm font-semibold text-ink hover:bg-paper">
               Open poll
             </Link>
           </div>
@@ -176,7 +173,8 @@ function PollStep({ d, refresh, onNext }: { d: EventData; refresh: () => void; o
                     <button
                       key={g}
                       onClick={() => fix(r.id, g)}
-                      className={cn("h-8 rounded-lg border px-3 text-xs font-semibold", r.diet === g ? "border-brand-500 bg-brand-50 text-brand-700" : "border-line hover:bg-brand-50")}
+                      aria-pressed={r.diet === g}
+                      className={cn("h-8 rounded-full border px-3 text-xs font-semibold transition-colors", r.diet === g ? "border-ink bg-ink text-white" : "border-line hover:border-ink")}
                     >
                       {g === "nonveg" ? "Non-veg" : g[0].toUpperCase() + g.slice(1)}
                     </button>
@@ -241,7 +239,9 @@ function PlanStep({ d, refresh, onApproved }: { d: EventData; refresh: () => voi
   if (!plan)
     return (
       <Card className="grid place-items-center gap-3 p-8 text-center">
-        <Sparkles className="size-8 text-brand-500" aria-hidden />
+        <span className="grid size-14 place-items-center rounded-full bg-brand-500 text-ink">
+          <Sparkles className="size-7" aria-hidden />
+        </span>
         <p className="font-display text-lg font-bold">Let the planner build a timed menu</p>
         <p className="max-w-sm text-sm text-ink-3">It uses the live diet counts, the budget and the open kitchens near {d.event.dropLabel}, with at most 2 kitchens per meal.</p>
         {err && <ErrorState message={err} />}
@@ -264,11 +264,13 @@ function PlanStep({ d, refresh, onApproved }: { d: EventData; refresh: () => voi
               {plan.meals.length} timed {plan.meals.length === 1 ? "drop" : "drops"} · {subOrders} Swiggy orders (≤ ₹1,000 each) · {inr(d.event.budget - plan.total)} under budget
             </p>
           </div>
-          <Badge tone={plan.source === "gemini" ? "ok" : "muted"}>
+          <Badge tone={plan.source === "gemini" ? "ink" : "muted"}>
             <Sparkles className="size-3.5" aria-hidden /> {plan.source === "gemini" ? "Gemini" : "Rules"} · v{plan.version}
           </Badge>
         </div>
-        <DietChips c={d.poll.counts} />
+        <div className="mt-4">
+          <DietChips c={d.poll.counts} />
+        </div>
         {plan.source === "rules" && d.ai && d.aiError && (
           <p className="mt-3 text-xs text-ink-3">Gemini didn&apos;t answer ({d.aiError.message}), so the rule-based planner made this plan.</p>
         )}
@@ -395,7 +397,7 @@ function TrackStep({ d, refresh, demo }: { d: EventData; refresh: () => void; de
 
   return (
     <div className="space-y-3">
-      <h3 className="font-display text-lg font-bold">{d.event.name}, orders</h3>
+      <h2 className="font-display text-xl font-bold">{d.event.name}, orders</h2>
       {d.tracking.map((m) => {
         const isOpen = open === m.mealName;
         const subs = m.kitchens.flatMap((k) => k.subOrders);

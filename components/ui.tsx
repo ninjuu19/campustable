@@ -40,7 +40,60 @@ export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return <div className={cn("rounded-[var(--radius-card)] border border-line bg-card shadow-[var(--shadow-card)]", className)} {...props} />;
 }
 
-const badgeVariants = cva("inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold", {
+/** Text input / textarea / time field, matching the landing page's search field. */
+export const fieldClass =
+  "mt-1 h-11 w-full rounded-lg border border-line bg-card px-3 text-[15px] transition-colors placeholder:text-ink-3/80 hover:border-ink-3/60 focus-visible:border-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-200 disabled:bg-paper disabled:text-ink-3";
+
+/**
+ * Segmented choice in the landing header's style: a paper pill, the chosen option lifted
+ * onto a white chip. `kind` sets the ARIA pattern (radio group for form choices, tabs
+ * for step navigation).
+ */
+export function Segmented<T extends string>({
+  value,
+  options,
+  onChange,
+  label,
+  kind = "radio",
+  className,
+}: {
+  value: T;
+  options: readonly (readonly [T, string])[];
+  onChange: (v: T) => void;
+  label: string;
+  kind?: "radio" | "tab";
+  className?: string;
+}) {
+  return (
+    <div
+      role={kind === "radio" ? "radiogroup" : "tablist"}
+      aria-label={label}
+      className={cn("grid gap-1 rounded-full bg-paper p-1", className)}
+      style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
+    >
+      {options.map(([v, text]) => {
+        const on = v === value;
+        return (
+          <button
+            key={v}
+            type="button"
+            role={kind}
+            {...(kind === "radio" ? { "aria-checked": on } : { "aria-selected": on })}
+            onClick={() => onChange(v)}
+            className={cn(
+              "h-9 truncate rounded-full px-3 text-sm font-semibold transition-[background,color,box-shadow] duration-150",
+              on ? "bg-card text-ink shadow-[0_1px_3px_rgb(0_0_0/0.12)]" : "text-ink-2 hover:text-ink",
+            )}
+          >
+            {text}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+const badgeVariants = cva("inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold", {
   variants: {
     tone: {
       brand: "bg-brand-50 text-brand-700",

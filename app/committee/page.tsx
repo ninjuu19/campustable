@@ -1,8 +1,9 @@
 "use client";
-import { AlertTriangle, CheckCircle2, Link2, ShieldCheck } from "lucide-react";
+import { CheckCircle2, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { AppShell, ErrorState, RoleGate } from "@/components/app-shell";
-import { Badge, Button, Card, Skeleton, cn } from "@/components/ui";
+import { SwiggyConnection } from "@/components/swiggy-connection";
+import { Badge, Button, Card, Segmented, Skeleton, cn, fieldClass } from "@/components/ui";
 import { postJSON, useLive } from "@/hooks/use-live";
 import { fmtClock, inr, MEAL_LABEL } from "@/lib/format";
 
@@ -27,21 +28,23 @@ export default function CommitteePage() {
   const live = useLive<CommitteeData>("committee");
   const d = live.data;
   return (
-    <AppShell meta={live.meta} title="Mess committee">
+    <AppShell
+      meta={live.meta}
+      tone="committee"
+      width="medium"
+      title={d?.hostel ? `${d.hostel.name} committee` : "Mess committee"}
+      sub="Set today's menu and cutoff, watch add-ons come in, confirm the batch."
+    >
       {live.loading && !d ? (
         <Skeleton className="h-64" />
       ) : live.error && !d ? (
         <RoleGate need="committee" error={live.error} status={live.status} />
       ) : d ? (
         <div className="space-y-5">
-          <header>
-            <p className="text-sm font-semibold text-brand-700">Mess committee</p>
-            <h2 className="font-display text-2xl font-extrabold">{d.hostel?.name} · today</h2>
-          </header>
           <MenuForm d={d} onSaved={live.refresh} />
           <LiveCount d={d} />
           {d.batches.length > 0 && <BatchReview d={d} onConfirmed={live.refresh} />}
-          <SwiggyConnect mode={live.meta?.swiggyMode} />
+          <SwiggyConnection />
         </div>
       ) : null}
     </AppShell>
@@ -73,28 +76,20 @@ function MenuForm({ d, onSaved }: { d: CommitteeData; onSaved: () => void }) {
     }
   };
 
-  const field = "h-11 w-full rounded-xl border border-line bg-card px-3 text-[15px] disabled:bg-paper";
+  const field = fieldClass;
   return (
     <Card className="p-5">
       <form onSubmit={save} className="space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="font-display text-lg font-bold">Today&apos;s menu</h3>
+          <h2 className="font-display text-xl font-bold">Today&apos;s menu</h2>
           {locked && <Badge tone="muted">Slot closed</Badge>}
         </div>
-        <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Meal">
-          {(["breakfast", "lunch", "dinner"] as const).map((m) => (
-            <button
-              type="button"
-              key={m}
-              role="radio"
-              aria-checked={meal === m}
-              onClick={() => setMeal(m)}
-              className={cn("h-10 rounded-xl border text-sm font-semibold", meal === m ? "border-brand-500 bg-brand-50 text-brand-700" : "border-line")}
-            >
-              {MEAL_LABEL[m]}
-            </button>
-          ))}
-        </div>
+        <Segmented
+          label="Meal"
+          value={meal as "breakfast" | "lunch" | "dinner"}
+          onChange={setMeal}
+          options={(["breakfast", "lunch", "dinner"] as const).map((m) => [m, MEAL_LABEL[m]] as const)}
+        />
         <label className="block">
           <span className="text-sm font-medium">Items (comma or new line)</span>
           <textarea value={items} onChange={(e) => setItems(e.target.value)} disabled={locked} rows={2} className={cn(field, "h-auto py-2")} placeholder="Rajma, rice, roti" required />
@@ -122,12 +117,13 @@ function LiveCount({ d }: { d: CommitteeData }) {
   return (
     <Card className="p-5">
       <div className="flex items-baseline justify-between">
-        <h3 className="font-display text-lg font-bold">Live add-ons</h3>
+        <h2 className="font-display text-xl font-bold">Live add-ons</h2>
         {d.menu && <span className="text-sm text-ink-3">cutoff {fmtClock(d.menu.cutoffAt)}</span>}
       </div>
       <p className="tnum mt-2 font-display text-4xl font-extrabold">
         {d.addOnCount} <span className="text-base font-semibold text-ink-3">· {inr(d.addOnTotal)}</span>
       </p>
+      {d.items.length === 0 && <p className="mt-2 text-sm text-ink-3">No add-ons yet. Students see the menu as soon as it&apos;s saved.</p>}
       <ul className="mt-3 divide-y divide-line text-sm">
         {d.items.slice(0, 8).map((i) => (
           <li key={i.name} className="flex justify-between py-2">
@@ -163,7 +159,7 @@ function BatchReview({ d, onConfirmed }: { d: CommitteeData; onConfirmed: () => 
     <Card className={cn("p-5", d.awaitingConfirmation && "border-brand-500 ring-2 ring-brand-100")}>
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h3 className="font-display text-lg font-bold">{d.awaitingConfirmation ? "Review & confirm batch" : "Tonight's batch"}</h3>
+          <h2 className="font-display text-xl font-bold">{d.awaitingConfirmation ? "Review & confirm batch" : "Tonight's batch"}</h2>
           <p className="text-sm text-ink-3">
             {d.batches.length} kitchens · {subCount} Swiggy orders (each ≤ ₹1,000) · {inr(total)} cash on delivery, before offers
           </p>
@@ -172,8 +168,8 @@ function BatchReview({ d, onConfirmed }: { d: CommitteeData; onConfirmed: () => 
       </div>
       <div className="mt-4 space-y-3">
         {d.batches.map((b) => (
-          <div key={b.id} className="rounded-xl border border-line">
-            <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
+          <div key={b.id} className="overflow-hidden rounded-xl border border-line">
+            <div className="flex items-center justify-between gap-2 border-b border-line bg-paper px-4 py-2.5">
               <p className="font-semibold">{b.restaurantName}</p>
               <span className="text-xs text-ink-3">
                 shelf {b.shelf} · places {fmtClock(b.scheduledAt)}
@@ -208,30 +204,6 @@ function BatchReview({ d, onConfirmed }: { d: CommitteeData; onConfirmed: () => 
           <ShieldCheck className="size-5" aria-hidden /> {busy ? "Confirming…" : `Confirm ${subCount} orders · ${inr(total)}`}
         </Button>
       )}
-    </Card>
-  );
-}
-
-function SwiggyConnect({ mode }: { mode?: "demo" | "live" }) {
-  return (
-    <Card className="flex items-start gap-3 p-5">
-      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-700">
-        <Link2 className="size-5" aria-hidden />
-      </span>
-      <div className="flex-1">
-        <h3 className="font-semibold">Swiggy account</h3>
-        <p className="text-sm text-ink-3">
-          Orders go through the coordinator&apos;s Swiggy session (OTP login on Swiggy&apos;s page). Tokens are encrypted on the server, never stored in the browser.
-        </p>
-        {mode !== "live" && (
-          <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-warn">
-            <AlertTriangle className="size-3.5" aria-hidden /> Demo data mode — no real orders are placed.
-          </p>
-        )}
-      </div>
-      <Button variant="outline" size="sm" disabled title="Available in live mode (build phase 7)">
-        Connect
-      </Button>
     </Card>
   );
 }

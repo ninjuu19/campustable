@@ -46,7 +46,7 @@ function Inner() {
     <Card className="p-5">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h3 className="font-display text-lg font-bold">Swiggy connection</h3>
+          <h2 className="font-display text-xl font-bold">Swiggy connection</h2>
           <p className="text-sm text-ink-3">Batch owner&apos;s account on the Food MCP</p>
         </div>
         {s && <Badge tone={s.connected ? "ok" : "muted"}>{s.connected ? "Connected" : "Not connected"}</Badge>}

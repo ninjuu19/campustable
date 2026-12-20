@@ -1,5 +1,5 @@
 "use client";
-import { Clock3, RotateCcw } from "lucide-react";
+import { ArrowRight, Clock3, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { AppShell, RoleGate } from "@/components/app-shell";
@@ -57,7 +57,14 @@ export default function OpsPage() {
   };
 
   return (
-    <AppShell meta={live.meta} title="Ops dashboard" wide>
+    <AppShell
+      meta={live.meta}
+      tone="ops"
+      width="wide"
+      title={d ? `${d.hostel}, tonight${d.meal ? ` · ${MEAL_LABEL[d.meal]}` : ""}` : "Ops dashboard"}
+      sub="Add-ons, kitchen batches and Swiggy orders for the evening, on one board."
+      aside={d && <p className="tnum rounded-full bg-white/10 px-3 py-1.5 text-sm font-semibold text-white">Now {fmtClock(d.now)}</p>}
+    >
       {live.loading && !d ? (
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-32" />)}
@@ -66,16 +73,6 @@ export default function OpsPage() {
         <RoleGate need="ops" error={live.error} status={live.status} />
       ) : d ? (
         <div className="space-y-5">
-          <header className="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <p className="text-sm font-semibold text-brand-700">Ops dashboard</p>
-              <h2 className="font-display text-3xl font-extrabold">
-                {d.hostel}, tonight{d.meal ? ` · ${MEAL_LABEL[d.meal]}` : ""}
-              </h2>
-            </div>
-            <p className="tnum text-sm text-ink-3">Now {fmtClock(d.now)}</p>
-          </header>
-
           {live.meta?.swiggyMode === "demo" && (
             <Card className="flex flex-wrap items-center gap-2 p-3">
               <span className="flex items-center gap-1.5 px-1 text-sm font-semibold">
@@ -83,7 +80,7 @@ export default function OpsPage() {
               </span>
               {PRESETS.map((t) => (
                 <Button key={t} size="sm" variant={live.meta?.demoClock && fmtClock(live.meta.demoClock) === label12(t) ? "dark" : "outline"} disabled={!!busy} onClick={() => jump(t)} className="tnum">
-                  {busy === t ? "…" : label12(t)}
+                  {busy === t ? "Moving…" : label12(t)}
                 </Button>
               ))}
               <Button size="sm" variant="ghost" disabled={!!busy} onClick={() => jump(null)}>
@@ -109,14 +106,14 @@ export default function OpsPage() {
               <p className="text-sm">
                 <span className="font-semibold">Batches are waiting for the mess committee&apos;s confirmation.</span> Nothing is placed until they confirm.
               </p>
-              <Link href="/committee" className="text-sm font-semibold text-brand-700 underline">
-                Review as committee →
+              <Link href="/committee" className="inline-flex items-center gap-1 text-sm font-semibold text-ink underline underline-offset-4">
+                Review as committee <ArrowRight className="size-4" aria-hidden />
               </Link>
             </Card>
           )}
 
           <Card className="p-5">
-            <h3 className="font-display text-lg font-bold">The evening</h3>
+            <h2 className="font-display text-xl font-bold">The evening</h2>
             <ol className="mt-4 grid grid-cols-2 gap-y-4 sm:grid-cols-3 md:grid-cols-6">
               {d.timeline.map((s) => {
                 const past = s.at ? new Date(s.at) <= new Date(d.now) : false;
@@ -133,7 +130,7 @@ export default function OpsPage() {
 
           <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
             <Card className="p-5">
-              <h3 className="font-display text-lg font-bold">Kitchen batches</h3>
+              <h2 className="font-display text-xl font-bold">Kitchen batches</h2>
               {d.batches.length === 0 ? (
                 <p className="mt-2 text-sm text-ink-3">Batches appear at the cutoff ({d.timeline[0]?.at ? fmtClock(d.timeline[0].at) : "4 pm"}).</p>
               ) : (
@@ -149,7 +146,7 @@ export default function OpsPage() {
                       </p>
                       <div className="mt-2 flex flex-wrap gap-1.5">
                         {b.subOrders.map((s, i) => (
-                          <span key={s.id} className="tnum rounded-lg bg-paper px-2 py-1 text-xs">
+                          <span key={s.id} className="tnum rounded-full bg-paper px-2.5 py-1 text-xs font-medium">
                             #{i + 1} {s.toPay !== null ? inr(s.toPay) : ""} · {s.swiggyOrderId ? s.status.replace("_", " ").toLowerCase() : "pending"}
                           </span>
                         ))}
@@ -170,7 +167,7 @@ export default function OpsPage() {
               )}
               <SwiggyConnection />
               <Card className="p-5">
-                <h3 className="font-display text-lg font-bold">Activity</h3>
+                <h2 className="font-display text-xl font-bold">Activity</h2>
                 <ul className="mt-2 max-h-72 space-y-2 overflow-auto text-sm">
                   {d.log.length === 0 && <li className="text-ink-3">Nothing yet.</li>}
                   {d.log.map((l, i) => (

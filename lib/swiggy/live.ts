@@ -5,6 +5,9 @@ import { mapAddresses, mapCart, mapCoupons, mapMenu, mapOrders, mapPlaced, mapRe
 import { SwiggyMcp } from "./mcp";
 import { ORDER_CAP, PAYMENT_METHOD, type Address, type Cart, type CartItemInput, type Coupon, type MenuItem, type Order, type Restaurant } from "./types";
 
+/** Search term for "everything delivering here" lookups. */
+export const DEFAULT_SEARCH_QUERY = "meals";
+
 /** Real orders need an explicit opt-in on the server, on top of the in-app confirmation. */
 export const realOrdersAllowed = () => process.env.SWIGGY_ALLOW_REAL_ORDERS === "yes";
 
@@ -27,7 +30,9 @@ export class LiveSwiggyAdapter implements SwiggyAdapter {
   }
 
   async searchRestaurants({ addressId, query }: { addressId: string; query?: string }): Promise<Restaurant[]> {
-    const data = await this.mcp.call("search_restaurants", { addressId: this.remember(addressId), query: query ?? "" });
+    // The real Food MCP rejects an empty query ("query is required"), so broad
+    // "what's nearby" searches send a generic term.
+    const data = await this.mcp.call("search_restaurants", { addressId: this.remember(addressId), query: query?.trim() || DEFAULT_SEARCH_QUERY });
     return mapRestaurants(data);
   }
 

@@ -3,7 +3,7 @@ import { Check } from "lucide-react";
 import { useParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { Wordmark } from "@/components/app-shell";
-import { Button, Card, cn } from "@/components/ui";
+import { Button, Card, cn, fieldClass } from "@/components/ui";
 import { postJSON } from "@/hooks/use-live";
 
 const QUICK = ["Veg", "Non-veg", "Jain", "Vegan"];
@@ -60,12 +60,12 @@ function Poll() {
         ) : (
           <form onSubmit={submit} className="space-y-4">
             <div>
-              <p className="text-sm font-semibold text-brand-700">Diet poll · 10 seconds</p>
               <h1 className="font-display text-2xl font-extrabold">{event?.name ?? "…"}</h1>
+              <p className="mt-1 text-sm text-ink-3">Diet poll · takes 10 seconds</p>
             </div>
             <label className="block">
               <span className="text-sm font-medium">Your name</span>
-              <input value={name} onChange={(e) => setName(e.target.value)} required maxLength={80} className="mt-1 h-11 w-full rounded-xl border border-line px-3" />
+              <input value={name} onChange={(e) => setName(e.target.value)} required maxLength={80} className={fieldClass} />
             </label>
             <fieldset>
               <legend className="text-sm font-medium">What do you eat?</legend>
@@ -76,7 +76,7 @@ function Poll() {
                     key={q}
                     onClick={() => setDiet(q)}
                     aria-pressed={diet === q}
-                    className={cn("h-11 rounded-xl border text-sm font-semibold", diet === q ? "border-brand-500 bg-brand-50 text-brand-700" : "border-line")}
+                    className={cn("h-11 rounded-full border text-sm font-semibold transition-colors", diet === q ? "border-ink bg-ink text-white" : "border-line hover:border-ink")}
                   >
                     {q}
                   </button>
@@ -85,7 +85,7 @@ function Poll() {
             </fieldset>
             <label className="block">
               <span className="text-sm font-medium">Allergies or anything else? (optional)</span>
-              <input value={extra} onChange={(e) => setExtra(e.target.value)} maxLength={300} placeholder="e.g. allergic to peanuts, I eat eggs" className="mt-1 h-11 w-full rounded-xl border border-line px-3" />
+              <input value={extra} onChange={(e) => setExtra(e.target.value)} maxLength={300} placeholder="e.g. allergic to peanuts, I eat eggs" className={fieldClass} />
             </label>
             {err && <p className="text-sm text-danger" role="alert">{err}</p>}
             <Button type="submit" className="w-full" disabled={state === "sending" || !event || (!diet && !extra)}>

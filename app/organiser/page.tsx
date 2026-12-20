@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AppShell, ErrorState, RoleGate } from "@/components/app-shell";
-import { Badge, Button, Card, Skeleton, cn } from "@/components/ui";
+import { Badge, Button, Card, Segmented, Skeleton, cn, fieldClass } from "@/components/ui";
 import { postJSON, useLiveUrl } from "@/hooks/use-live";
 import { fmtDay, inr } from "@/lib/format";
 
@@ -35,41 +35,51 @@ export default function OrganiserPage() {
   };
 
   return (
-    <AppShell meta={live.meta} title="Club & Hackathon Planner">
+    <AppShell
+      meta={live.meta}
+      tone="events"
+      width="medium"
+      title="Your events"
+      sub="Club meets and hackathons: diet poll, AI meal plan, one drop point."
+      aside={
+        d && (
+          <Badge tone={d.ai ? "ink" : "muted"} className={d.ai ? undefined : "bg-card"}>
+            <Sparkles className="size-3.5" aria-hidden /> {d.ai ? "Gemini planner on" : "Rule-based planner"}
+          </Badge>
+        )
+      }
+    >
       {live.loading && !d ? (
         <Skeleton className="h-64" />
       ) : live.error && !d ? (
         <RoleGate need="organiser" error={live.error} status={live.status} />
       ) : d ? (
         <div className="space-y-5">
-          <header className="flex items-end justify-between gap-3">
-            <div>
-              <p className="text-sm font-semibold text-brand-700">Club &amp; Hackathon Planner</p>
-              <h2 className="font-display text-2xl font-extrabold">Your events</h2>
-            </div>
-            <Badge tone={d.ai ? "ok" : "muted"}>
-              <Sparkles className="size-3.5" aria-hidden /> {d.ai ? "Gemini on" : "Rule-based planner"}
-            </Badge>
-          </header>
-
-          <Card className="flex items-center gap-4 p-4">
-            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-brand-500 text-white">
+          <Card className="flex flex-wrap items-center gap-4 p-4 sm:flex-nowrap">
+            <span className="grid size-11 shrink-0 place-items-center rounded-full bg-brand-500 text-ink">
               <Repeat2 className="size-5" aria-hidden />
             </span>
-            <div className="flex-1">
+            <div className="min-w-0 flex-1">
               <p className="font-semibold">Club meet this week?</p>
               <p className="text-sm text-ink-3">Same kitchens and saved diets, rescaled.</p>
             </div>
-            <Button onClick={repeat} disabled={busy} size="sm">
+            <Button onClick={repeat} disabled={busy} className="max-sm:w-full">
               {busy ? "Planning…" : "Repeat last week for 25"}
             </Button>
           </Card>
           {err && <ErrorState message={err} />}
 
+          <h2 className="pt-2 font-display text-xl font-bold">Upcoming</h2>
+          {d.events.length === 0 && (
+            <Card className="p-6 text-center">
+              <p className="font-semibold">No events yet</p>
+              <p className="mt-1 text-sm text-ink-3">Create one below. Attendees get a 10-second diet poll, then the planner builds the meals.</p>
+            </Card>
+          )}
           <ul className="space-y-3">
             {d.events.map((e) => (
               <li key={e.id}>
-                <Link href={`/organiser/${e.id}`} className="block rounded-[var(--radius-card)] border border-line bg-card p-4 shadow-[var(--shadow-card)] hover:border-brand-200">
+                <Link href={`/organiser/${e.id}`} className="group block rounded-[var(--radius-card)] border border-line bg-card p-4 transition-colors duration-150 hover:border-ink">
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <p className="font-display text-lg font-bold">{e.name}</p>
@@ -77,7 +87,7 @@ export default function OrganiserPage() {
                         {fmtDay(e.startsAt)} · {e.dropLabel}
                       </p>
                     </div>
-                    <ChevronRight className="mt-1 size-5 text-ink-3" aria-hidden />
+                    <ChevronRight className="mt-1 size-5 shrink-0 text-ink-3 transition-transform group-hover:translate-x-0.5 group-hover:text-ink" aria-hidden />
                   </div>
                   <div className="mt-3 flex flex-wrap gap-2 text-xs">
                     <Badge>
@@ -127,7 +137,7 @@ function CreateEvent({ onCancel, onCreated }: { onCancel: () => void; onCreated:
   }));
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const field = "mt-1 h-11 w-full rounded-xl border border-line bg-card px-3 text-[15px]";
+  const field = fieldClass;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -156,20 +166,15 @@ function CreateEvent({ onCancel, onCreated }: { onCancel: () => void; onCreated:
     <Card className="p-5">
       <form onSubmit={submit} className="space-y-4">
         <h3 className="font-display text-lg font-bold">Create event</h3>
-        <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Event type">
-          {(["hackathon", "club_meet"] as const).map((t) => (
-            <button
-              key={t}
-              type="button"
-              role="radio"
-              aria-checked={f.type === t}
-              onClick={() => setF({ ...f, type: t, hours: t === "club_meet" ? 2 : 24 })}
-              className={cn("h-10 rounded-xl border text-sm font-semibold", f.type === t ? "border-brand-500 bg-brand-50 text-brand-700" : "border-line")}
-            >
-              {t === "hackathon" ? "Hackathon" : "Club meet"}
-            </button>
-          ))}
-        </div>
+        <Segmented
+          label="Event type"
+          value={f.type}
+          options={[
+            ["hackathon", "Hackathon"],
+            ["club_meet", "Club meet"],
+          ]}
+          onChange={(t) => setF({ ...f, type: t, hours: t === "club_meet" ? 2 : 24 })}
+        />
         <label className="block">
           <span className="text-sm font-medium">Name</span>
           <input className={field} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} required />

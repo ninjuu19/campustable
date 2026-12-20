@@ -3,7 +3,7 @@ import { sendSignInLinkToEmail } from "firebase/auth";
 import Link from "next/link";
 import { useState } from "react";
 import { Wordmark } from "@/components/app-shell";
-import { Button, Card } from "@/components/ui";
+import { Button, Card, fieldClass } from "@/components/ui";
 import { getFirebase } from "@/lib/firebase/client";
 
 const EMAIL_KEY = "ct_signin_email";
@@ -50,7 +50,7 @@ export default function LoginPage() {
                 autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="mt-1 h-11 w-full rounded-xl border border-line bg-card px-3"
+                className={fieldClass}
                 placeholder="you@college.ac.in"
               />
             </label>
