@@ -10,6 +10,17 @@ import { getFirebase } from "@/lib/firebase/client";
 
 const EMAIL_KEY = "ct_signin_email";
 
+/** Plain-language versions of Firebase's error codes. */
+function friendly(e: unknown): string {
+  const code = (e as { code?: string })?.code ?? "";
+  const msg = e instanceof Error ? e.message : "";
+  if (/invalid-action-code|expired-action-code/.test(code)) return "This sign-in link has expired or was already used. Get a new one.";
+  if (/invalid-email/.test(code)) return "That email doesn't match the one the link was sent to.";
+  if (/network-request-failed/.test(code)) return "No internet connection. Check it and try again.";
+  if (/user-disabled/.test(code)) return "This account has been disabled.";
+  return msg && !msg.startsWith("Firebase:") ? msg : "Sign-in didn't work. Get a new link and try again.";
+}
+
 /** Landing page for the Firebase email sign-in link. */
 export default function FinishSignIn() {
   const router = useRouter();
@@ -28,7 +39,7 @@ export default function FinishSignIn() {
       window.localStorage.removeItem(EMAIL_KEY);
       router.replace("/student");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "This link is invalid or has expired.");
+      setError(friendly(e));
     }
   };
 
