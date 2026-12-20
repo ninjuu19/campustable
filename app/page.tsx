@@ -4,7 +4,6 @@ import { Wordmark } from "@/components/app-shell";
 import { KitchenRow, type KitchenCard } from "@/components/kitchen-row";
 import { LandingHero } from "@/components/landing-hero";
 import { FoodPhoto, type Dish } from "@/components/food-photo";
-import { Splash } from "@/components/splash";
 import { RoleLink } from "@/components/role-link";
 import { RoleSwitcher } from "@/components/role-switcher";
 import { DEMO_RESTAURANTS } from "@/lib/swiggy/demo";
@@ -52,7 +51,6 @@ export default function Home() {
         <div className="bg-stone">
           {/* big scroll moment, like a menu shouting at you */}
           <section aria-label="Hungry?" className="relative isolate overflow-hidden px-4 pb-12 pt-14 text-center md:pb-16 md:pt-20">
-            <Splash kind="asterisk" className="pointer-events-none absolute -z-10 hidden w-28 md:block md:right-[6%] md:top-4 md:w-36" />
             <p className="brush scroll-grow mx-auto text-[21vw] leading-none text-brand-500 md:text-[15rem]">Hungry?</p>
             <p className="mx-auto mt-4 max-w-xl text-lg text-ink/85 md:text-xl">
               Order by 4 pm, eat at 8. Or feed 120 people through a 24-hour hackathon. Nearby kitchens cook to count and deliver to one spot.

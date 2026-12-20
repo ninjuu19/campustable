@@ -115,17 +115,16 @@ textarea {
   }
 }
 
-/* Brush headlines: big titles only (28px+). The face has one weight, so no faux bold or tight tracking. */
+/* Poster headlines (Bowlby One). The face has one weight, so no faux bold; it is wide, so lines sit tight. */
 .brush {
   font-family: var(--font-brush);
   font-weight: 400 !important;
-  letter-spacing: 0 !important;
-  line-height: 1.08;
-  padding-bottom: 0.14em; /* room for long descenders (p, y) before the next line */
+  letter-spacing: -0.005em !important;
+  line-height: 1;
 }
 
-/* Headings and standalone numbers use the marker face, which has a single weight:
-   never synthesise bold on it. Body text, buttons, forms and list prices stay Inter. */
+/* Headings and standalone numbers use the poster face, which has a single weight:
+   never synthesise bold on it. Body text, buttons, forms and list prices stay DM Sans. */
 .font-display,
 h1,
 h2,
@@ -136,7 +135,7 @@ h3 {
 h1 .font-sans,
 h2 .font-sans,
 h3 .font-sans {
-  font-weight: 600 !important; /* Inter asides inside a marker heading keep their weight */
+  font-weight: 600 !important; /* DM Sans asides inside a poster heading keep their weight */
 }
 
 /* ---- food-first motion (landing page) ---- */

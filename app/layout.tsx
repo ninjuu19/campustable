@@ -6,8 +6,8 @@ import "./globals.css";
 // Two files: basic Latin, and Latin Extended, which carries the rupee sign; the stack in globals.css falls through to it.
 const sans = localFont({ src: "./fonts/dm-sans-latin-wght-normal.woff2", variable: "--font-dm", weight: "100 1000", display: "swap", adjustFontFallback: false });
 const sansExt = localFont({ src: "./fonts/dm-sans-latin-ext-wght-normal.woff2", variable: "--font-dm-ext", weight: "100 1000", display: "swap", preload: false });
-// Marker brush face for big headlines only (Permanent Marker, Apache 2.0).
-const brush = localFont({ src: "./fonts/permanent-marker-latin-400-normal.woff2", variable: "--font-marker", weight: "400", display: "swap" });
+// Chunky poster face for headlines and big numbers (Bowlby One, OFL).
+const brush = localFont({ src: "./fonts/bowlby-one-latin-400-normal.woff2", variable: "--font-marker", weight: "400", display: "swap" });
 
 export const metadata: Metadata = {
   title: "Swiggy Campus Table",
