@@ -86,3 +86,13 @@ describe("event planner (rules) for CodeSprint", () => {
     expect(sanitize("Totally peanut-free and nut free!")).not.toMatch(/peanut-free|nut free/i);
   });
 });
+
+describe("allergen heuristics", () => {
+  it("treats dishes that commonly contain peanuts as peanut dishes, even if the menu text doesn't say so", async () => {
+    const { mentionsAllergen } = await import("@/lib/core/eventPlan");
+    expect(mentionsAllergen({ name: "Indori Poha", description: "With sev and pomegranate" }, "peanut")).toBe(true);
+    expect(mentionsAllergen({ name: "Sabudana Khichdi", description: "" }, "peanut")).toBe(true);
+    expect(mentionsAllergen({ name: "Aloo Paratha with Curd", description: "" }, "peanut")).toBe(false);
+    expect(mentionsAllergen({ name: "Paneer Korma", description: "" }, "tree nut")).toBe(true);
+  });
+});

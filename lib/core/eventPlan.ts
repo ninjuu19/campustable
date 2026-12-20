@@ -67,8 +67,9 @@ const NON_JAIN = /\b(onion|garlic|aloo|potato|carrot|beet|radish|ginger)\b/i;
 const DAIRY = /\b(paneer|lassi|curd|dahi|milk|shake|butter|cheese|raita|malai|chaas)\b/i;
 
 const ALLERGEN_WORDS: Record<string, RegExp> = {
-  peanut: /\b(peanuts?|groundnuts?|moongphali)\b/i,
-  "tree nut": /\b(cashews?|kaju|almonds?|badam|walnuts?|nuts?)\b/i,
+  // also dishes that commonly contain peanuts even when the menu text doesn't say so
+  peanut: /\b(peanuts?|groundnuts?|moongphali|poha|chivda|chiwda|chikki|sabudana|satay|kung pao|thai curry|peanut chutney)\b/i,
+  "tree nut": /\b(cashews?|kaju|almonds?|badam|walnuts?|nuts?|korma|shahi|malai kofta|navratan|kaju katli|badam milk)\b/i,
   gluten: /\b(naan|roti|paratha|bread|sandwich|wheat|noodles?)\b/i,
   shellfish: /\b(prawns?|shrimps?|crabs?)\b/i,
   soy: /\b(soy|soya)\b/i,
@@ -102,7 +103,7 @@ export function allergyWarnings(counts: DietCounts): string[] {
     .filter(([, n]) => n > 0)
     .map(
       ([a, n]) =>
-        `${n} ${n === 1 ? "person has" : "people have"} a ${a} allergy. Menus don't list ingredients, so confirm with the restaurant for every dish they eat. Dishes that mention ${a} were left out.`,
+        `${n} ${n === 1 ? "person has" : "people have"} a ${a} allergy. Menus don't list ingredients, so confirm with the restaurant for every dish they eat. Dishes that mention ${a}, or usually contain it (like poha for peanut), were left out.`,
     );
 }
 
