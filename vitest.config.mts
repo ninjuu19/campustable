@@ -9,5 +9,7 @@ export default defineConfig({
       "server-only": fileURLToPath(new URL("./tests/unit/support/empty.ts", import.meta.url)),
     },
   },
-  test: { include: ["tests/unit/**/*.test.ts"], environment: "node" },
+  // 20 s: tests that reset modules re-import firebase-admin and the MCP SDK cold, which
+  // takes longer than the 5 s default on slower Windows machines.
+  test: { include: ["tests/unit/**/*.test.ts"], environment: "node", testTimeout: 20_000 },
 });

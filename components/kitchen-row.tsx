@@ -25,7 +25,7 @@ export function KitchenRow({ kitchens }: { kitchens: KitchenCard[] }) {
     <section aria-labelledby="kitchens-title" className="mx-auto max-w-7xl px-4 pb-14 pt-4 text-ink">
       <div className="flex items-end justify-between gap-4">
         <div>
-          <h2 id="kitchens-title" className="brush text-3xl md:text-4xl">
+          <h2 id="kitchens-title" className="brush text-2xl md:text-3xl">
             Kitchens cooking for campus
           </h2>
           <p className="mt-2 text-ink/75">Restaurants that deliver to the hostel mess door and the lab block gate, batched into one drop.</p>

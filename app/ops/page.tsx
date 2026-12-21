@@ -128,11 +128,19 @@ export default function OpsPage() {
             </ol>
           </Card>
 
-          <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
+          <div className="grid items-start gap-5 lg:grid-cols-[1.4fr_1fr]">
             <Card className="p-5">
               <h2 className="font-display text-xl font-bold">Kitchen batches</h2>
               {d.batches.length === 0 ? (
-                <p className="mt-2 text-sm text-ink-3">Batches appear at the cutoff ({d.timeline[0]?.at ? fmtClock(d.timeline[0].at) : "4 pm"}).</p>
+                <div className="mt-3 rounded-xl bg-stone p-4 text-sm">
+                  <p className="font-semibold text-ink">
+                    {d.stats.addOns} add-ons are waiting for the cutoff at {d.timeline[0]?.at ? fmtClock(d.timeline[0].at) : "4 pm"}.
+                  </p>
+                  <p className="mt-1 text-ink-2">
+                    Then each kitchen&apos;s add-ons become one batch, split into Swiggy orders of ₹1,000 or less.
+                    {live.meta?.swiggyMode === "demo" && " To see it now, move the demo clock to 4:00 pm."}
+                  </p>
+                </div>
               ) : (
                 <ul className="mt-3 space-y-3">
                   {d.batches.map((b) => (
@@ -189,7 +197,7 @@ export default function OpsPage() {
 function Tile({ n, label, sub }: { n: number; label: string; sub?: string }) {
   return (
     <Card className="p-5">
-      <p className="tnum font-display text-5xl font-extrabold leading-none">{n}</p>
+      <p className="tnum font-display text-4xl font-extrabold leading-none">{n}</p>
       <p className="mt-2 text-sm font-medium text-ink-2">{label}</p>
       {sub && <p className="mt-0.5 text-xs text-ink-3">{sub}</p>}
     </Card>

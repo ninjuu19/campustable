@@ -20,6 +20,7 @@ export default defineConfig({
         port: PORT,
         reuseExistingServer: true,
         // the Swiggy e2e test runs a local stand-in for mcp.swiggy.com on 3199
-        env: { SWIGGY_MODE: "demo", SWIGGY_MCP_URL: "http://127.0.0.1:3199/food" },
+        // and Gemini is off so add-on suggestions and plans are the deterministic rule-based ones
+        env: { SWIGGY_MODE: "demo", SWIGGY_MCP_URL: "http://127.0.0.1:3199/food", GEMINI_DISABLED: "1" },
       },
 });

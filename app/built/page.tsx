@@ -53,7 +53,7 @@ export default function Built() {
       </header>
 
       <main className="mx-auto max-w-5xl px-4 py-12">
-        <h1 className="brush text-4xl md:text-5xl">How it&apos;s built</h1>
+        <h1 className="brush text-3xl md:text-4xl">How it&apos;s built</h1>
         <p className="mt-3 max-w-2xl text-lg text-ink-2">For judges and developers: the architecture, the Swiggy Food MCP tools behind every screen, and the rules the app never breaks.</p>
 
         <section aria-labelledby="arch" className="mt-12">

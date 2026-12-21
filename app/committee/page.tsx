@@ -121,7 +121,7 @@ function LiveCount({ d }: { d: CommitteeData }) {
         <h2 className="font-display text-xl font-bold">Live add-ons</h2>
         {d.menu && <span className="text-sm text-ink-3">cutoff {fmtClock(d.menu.cutoffAt)}</span>}
       </div>
-      <p className="tnum mt-2 font-display text-4xl font-extrabold">
+      <p className="tnum mt-2 font-display text-3xl font-extrabold">
         {d.addOnCount} <span className="font-sans text-base font-semibold text-ink-3">· {inr(d.addOnTotal)}</span>
       </p>
       {d.items.length === 0 && <p className="mt-2 text-sm text-ink-3">No add-ons yet. Students see the menu as soon as it&apos;s saved.</p>}

@@ -30,7 +30,9 @@ function serviceAccountFile(): ServiceAccount | null {
   }
   const path = process.env.FIREBASE_SERVICE_ACCOUNT_FILE ?? join(process.cwd(), "service-account.json");
   try {
-    fileAccount = existsSync(path) ? (JSON.parse(readFileSync(path, "utf8")) as ServiceAccount) : null;
+    // turbopackIgnore: a runtime-only local file; without it the whole project
+    // (public/ photos included) is traced into every server function.
+    fileAccount = existsSync(/*turbopackIgnore: true*/ path) ? (JSON.parse(readFileSync(/*turbopackIgnore: true*/ path, "utf8")) as ServiceAccount) : null;
   } catch {
     fileAccount = null;
   }

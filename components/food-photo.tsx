@@ -1,3 +1,4 @@
+import { CupSoda, Egg, UtensilsCrossed } from "lucide-react";
 import Image from "next/image";
 import { cn } from "./ui";
 
@@ -71,10 +72,24 @@ export function dishFor(name: string): Dish | null {
   return null;
 }
 
-/** Small square photo next to a dish name; renders nothing when no photo fits. */
+/** Icon for a dish we have no photo of, so lists keep one thumbnail per row. */
+function DishIcon({ name }: { name: string }) {
+  const cls = "size-1/2 max-h-6 max-w-6";
+  if (/shake|lassi|smoothie|juice|soda|milk|coffee|chai|tea|drink/i.test(name)) return <CupSoda className={cls} strokeWidth={1.75} />;
+  if (/egg|omelette|anda/i.test(name)) return <Egg className={cls} strokeWidth={1.75} />;
+  return <UtensilsCrossed className={cls} strokeWidth={1.75} />;
+}
+
+/** Small square photo next to a dish name; a tile with a fitting icon when no photo fits. */
 export function DishThumb({ name, className }: { name: string; className?: string }) {
   const d = dishFor(name);
-  if (!d) return null;
+  if (!d) {
+    return (
+      <span aria-hidden className={cn("grid shrink-0 place-items-center rounded-xl bg-stone text-ink/45", className ?? "size-14")}>
+        <DishIcon name={name} />
+      </span>
+    );
+  }
   return (
     <span className={cn("relative block shrink-0 overflow-hidden rounded-xl bg-[#d9d6d0]", className ?? "size-14")}>
       <Image src={`/food/${d}.webp`} alt="" fill sizes="64px" className="object-cover" />

@@ -34,7 +34,7 @@
   --color-warn: #b45309;
   --color-danger: #b91c1c;
 
-  --font-display: var(--font-marker), var(--font-dm), var(--font-dm-ext), ui-sans-serif, sans-serif;
+  --font-display: var(--font-dm), var(--font-dm-ext), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-dm), var(--font-dm-ext), ui-sans-serif, system-ui, sans-serif;
   --font-brush: var(--font-marker), var(--font-dm), var(--font-dm-ext), ui-sans-serif, sans-serif;
 
@@ -59,7 +59,7 @@ h2,
 h3 {
   font-family: var(--font-display);
   text-wrap: balance;
-  letter-spacing: 0;
+  letter-spacing: -0.02em;
 }
 
 ::selection {
@@ -115,27 +115,36 @@ textarea {
   }
 }
 
-/* Poster headlines (Bowlby One). The face has one weight, so no faux bold; it is wide, so lines sit tight. */
+/* Section and page headlines: DM Sans, bold but not heavy. */
 .brush {
+  font-family: var(--font-display);
+  font-weight: 700 !important;
+  letter-spacing: -0.03em !important;
+  line-height: 1.05;
+}
+
+/* The poster face (Bowlby One, single weight) is kept for the landing page's two big
+   statement lines only. No faux bold on it; it is wide, so lines sit tight. */
+.poster {
   font-family: var(--font-brush);
   font-weight: 400 !important;
   letter-spacing: -0.005em !important;
   line-height: 1;
 }
 
-/* Headings and standalone numbers use the poster face, which has a single weight:
-   never synthesise bold on it. Body text, buttons, forms and list prices stay DM Sans. */
+/* Headings, card titles and standalone numbers: one semibold step, never extrabold.
+   Body text, buttons, forms and list prices stay regular DM Sans weights. */
 .font-display,
 h1,
 h2,
 h3 {
-  font-weight: 400 !important;
+  font-weight: 650 !important;
 }
 .font-display .font-sans,
 h1 .font-sans,
 h2 .font-sans,
 h3 .font-sans {
-  font-weight: 600 !important; /* DM Sans asides inside a poster heading keep their weight */
+  font-weight: 500 !important; /* asides inside a heading stay lighter than the heading */
 }
 
 /* ---- food-first motion (landing page) ---- */
@@ -162,7 +171,15 @@ h3 .font-sans {
   .scroll-grow { animation: grow-in linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
 }
 
+/* Landing doors slide up once on load with an expo ease-out. Never hidden: if animation
+   is paused or slow, the doors still show, just slightly lower. */
+@keyframes door-in {
+  from { transform: translateY(2.5rem); }
+  to { transform: none; }
+}
+.door-in { animation: door-in 0.8s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
 @media (prefers-reduced-motion: reduce) {
-  .float, .float-slow, .steam, .scroll-grow { animation: none !important; }
+  .float, .float-slow, .steam, .scroll-grow, .door-in { animation: none !important; }
 }
 

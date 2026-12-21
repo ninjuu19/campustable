@@ -60,7 +60,7 @@ function Poll() {
         ) : (
           <form onSubmit={submit} className="space-y-4">
             <div>
-              <h1 className="brush text-3xl">{event?.name ?? "…"}</h1>
+              <h1 className="brush text-2xl">{event ? event.name : <span aria-label="Loading event" className="skeleton inline-block h-7 w-48 align-middle" />}</h1>
               <p className="mt-1 text-sm text-ink-3">Diet poll · takes 10 seconds</p>
             </div>
             <label className="block">

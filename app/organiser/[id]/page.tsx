@@ -146,7 +146,7 @@ function PollStep({ d, refresh, onNext }: { d: EventData; refresh: () => void; o
 
       <Card className="p-5">
         <div className="flex items-baseline justify-between">
-          <p className="font-display text-3xl font-extrabold tnum" aria-live="polite">
+          <p className="font-display text-2xl font-extrabold tnum" aria-live="polite">
             {d.poll.fromSaved ? d.event.headcount : d.poll.replies} <span className="font-sans text-base font-semibold text-ink-3">of {d.event.headcount} {d.poll.fromSaved ? "(saved diets)" : "replied"}</span>
           </p>
         </div>
@@ -258,7 +258,7 @@ function PlanStep({ d, refresh, onApproved }: { d: EventData; refresh: () => voi
       <Card className="p-5">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="tnum font-display text-3xl font-extrabold">
+            <p className="tnum font-display text-2xl font-extrabold">
               {inr(plan.total)} <span className="font-sans text-base font-semibold text-ink-3">· {inr(plan.perHead)} a head</span>
             </p>
             <p className="text-sm text-ink-3">

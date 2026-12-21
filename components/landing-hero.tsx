@@ -1,106 +1,126 @@
-"use client";
+import { ArrowRight } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { postJSON } from "@/hooks/use-live";
+import { RoleLink } from "./role-link";
+import { SiteHeader } from "./site-header";
 import { cn } from "./ui";
 
-/** The table spread behind the headline: six dishes tiled edge to edge, darkened so the type reads. */
-const SPREAD = ["biryani", "paneer-tikka", "mess-thali", "matar-paneer"] as const;
+type Door = {
+  role: string;
+  href: string;
+  who: string;
+  verb: string;
+  text: string;
+  action: string;
+  photo?: string;
+};
 
-const BUTTON = "inline-flex h-14 items-center justify-center rounded-lg px-6 font-display text-lg uppercase tracking-wide transition-transform hover:-translate-y-0.5 disabled:opacity-70 md:h-16 md:px-8 md:text-xl";
+/** The three people Campus Table is for. Each door opens that role's demo. */
+const DOORS: Door[] = [
+  {
+    role: "student",
+    href: "/student",
+    who: "For students, every evening",
+    verb: "Top up tonight's dinner",
+    text: "Add paneer, eggs or a shake to the mess menu for ₹30–70. Order by 4 pm, pick it up at 8.",
+    action: "Add to tonight's dinner",
+    photo: "paneer-tikka",
+  },
+  {
+    role: "committee",
+    href: "/committee",
+    who: "For the mess committee, every evening",
+    verb: "Post the menu, confirm the batch",
+    text: "Set tonight's menu and cutoff. Add-ons are grouped by kitchen into orders of ₹1,000 or less, and nothing is ordered until you confirm.",
+    action: "Open committee view",
+  },
+  {
+    role: "organiser",
+    href: "/organiser/evt_codesprint",
+    who: "For clubs, fests and hackathons",
+    verb: "Feed 120 people within budget",
+    text: "A 10-second diet poll, a timed meal plan from nearby kitchens, one approval, and every order tracked.",
+    action: "Plan an event",
+    photo: "biryani",
+  },
+];
 
-export function LandingHero() {
-  const [busy, setBusy] = useState<string | null>(null);
-  const [err, setErr] = useState<string | null>(null);
-  const router = useRouter();
+export type Tally = { total: number; value: number; kitchens: { name: string; count: number }[] };
 
-  const open = async (role: string, href: string) => {
-    setBusy(role);
-    setErr(null);
-    try {
-      await postJSON("/api/demo/role", { role });
-      router.push(href);
-    } catch (e) {
-      setErr(e instanceof Error ? e.message : "Couldn't open the demo");
-      setBusy(null);
-    }
-  };
-
+export function LandingHero({ tally }: { tally: Tally }) {
   return (
-    <section aria-labelledby="hero-title" className="relative isolate flex min-h-[92svh] flex-col overflow-hidden bg-ink text-white">
-      {/* food spread */}
-      <div aria-hidden className="absolute inset-0 -z-20 grid grid-cols-2 grid-rows-2">
-        {SPREAD.map((d, i) => (
-          <div key={d} className="relative overflow-hidden">
-            <Image src={`/food/${d}.webp`} alt="" fill priority sizes="50vw" className="scale-110 object-cover" />
-          </div>
-        ))}
-      </div>
-      <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_50%,rgb(0_0_0/0.55),rgb(0_0_0/0.78))]" />
+    <section aria-labelledby="hero-title" className="flex min-h-svh flex-col overflow-hidden bg-maroon text-cream">
+      <SiteHeader />
 
-      {/* header sits on the photo */}
-      <header className="relative z-10 mx-auto flex h-20 w-full max-w-7xl items-center gap-3 px-4 md:h-24">
-        <Link href="/" className="flex items-center gap-2 font-display text-xl text-white md:text-2xl">
-          <span aria-hidden className="grid size-9 place-items-center rounded-lg bg-brand-500 text-ink">
-            <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
-              <path d="M4 11h16M6 11v7M18 11v7M8 7.5c0-1.4 1.8-2.5 4-2.5s4 1.1 4 2.5" />
-            </svg>
-          </span>
-          Campus Table
-        </Link>
-        <nav className="ml-auto flex items-center gap-2 md:gap-4">
-          <Link href="/built" className="hidden text-sm font-semibold text-white/85 hover:text-white md:inline">
-            How it&apos;s built
-          </Link>
-          <Link href="/login" className="hidden text-sm font-semibold text-white/85 hover:text-white sm:inline">
-            Log in
-          </Link>
-          <Link href="/login" className="inline-flex h-11 items-center rounded-lg bg-brand-500 px-4 font-display text-base uppercase tracking-wide text-ink hover:bg-brand-600 md:h-12 md:px-5 md:text-lg">
-            Sign up
-          </Link>
-        </nav>
-      </header>
-
-      <div className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col items-center justify-center px-4 pb-10 pt-6 text-center">
-        <p className="text-xs font-semibold uppercase tracking-[0.35em] text-white/80 md:text-sm">Swiggy Campus Table</p>
-        <h1 id="hero-title" className="brush mt-4 text-[2.6rem] leading-[0.95] text-white [text-shadow:0_4px_30px_rgb(0_0_0/0.35)] sm:text-6xl md:text-7xl lg:text-[6.75rem]">
-          <span className="block">Mess top-ups</span>
-          <span className="flex items-center justify-center gap-3 md:gap-6">
-            <Sparkle className="hidden size-6 shrink-0 sm:block md:size-10" />
-            <span className="md:whitespace-nowrap">and event meals</span>
-            <Sparkle className="hidden size-6 shrink-0 sm:block md:size-10" />
-          </span>
+      <div className="mx-auto grid w-full max-w-7xl gap-5 px-4 pb-5 pt-2 md:grid-cols-[1fr_minmax(0,22rem)] md:items-end md:gap-12 md:pb-10 md:pt-8">
+        <h1 id="hero-title" className="poster text-[2.6rem] leading-[0.95] text-cream sm:text-6xl lg:text-[4.25rem]">
+          One table,
+          <br />
+          three ways in.
         </h1>
-        <p className="mt-6 max-w-2xl text-base text-white/90 md:text-lg">
-          Add a ₹30–70 extra to tonight&apos;s mess, or feed a 120-person hackathon within budget. Nearby kitchens cook to count and deliver to one spot.
-        </p>
+        <div className="text-base text-cream/85 md:text-lg">
+          <p>Mess add-ons and event meals for your campus, ordered on Swiggy as a few batched deliveries to one spot at a set time.</p>
+          <p className="mt-3 hidden text-sm text-cream/60 md:block">Pick who you are to open the demo. Sample data, no real orders.</p>
+        </div>
       </div>
 
-      <div className="relative mx-auto w-full max-w-4xl px-4 pb-10 md:pb-14">
-        <div className="grid gap-3 sm:grid-cols-3">
-          <button onClick={() => open("student", "/student")} disabled={!!busy} className={cn(BUTTON, "bg-white text-ink")}>
-            {busy === "student" ? "Opening…" : "Top up dinner"}
-          </button>
-          <button onClick={() => open("organiser", "/organiser/evt_codesprint")} disabled={!!busy} className={cn(BUTTON, "bg-brand-500 text-ink")}>
-            {busy === "organiser" ? "Opening…" : "Plan an event"}
-          </button>
-          <a href="#how-title" className={cn(BUTTON, "bg-white text-ink")}>
-            How it works
-          </a>
-        </div>
-        {err && <p className="mt-3 rounded-md bg-white px-3 py-1.5 text-center text-sm text-danger">{err}</p>}
-        <p className="mt-4 text-center text-sm text-white/75">Demo data · no real Swiggy orders are placed</p>
-      </div>
+      <ul className="grid flex-1 gap-1 md:grid-cols-3">
+        {DOORS.map((d, i) => (
+          <li key={d.role} className="door-in flex" style={{ animationDelay: `${120 + i * 90}ms` }}>
+            <DoorCard door={d} tally={d.photo ? undefined : tally} />
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
 
-function Sparkle({ className }: { className?: string }) {
+function DoorCard({ door, tally }: { door: Door; tally?: Tally }) {
+  const orange = !door.photo;
   return (
-    <svg viewBox="0 0 24 24" aria-hidden className={className} fill="currentColor">
-      <path d="M12 0c.6 6.4 5.6 11.4 12 12-6.4.6-11.4 5.6-12 12-.6-6.4-5.6-11.4-12-12C6.4 11.4 11.4 6.4 12 0Z" />
-    </svg>
+    <RoleLink
+      role={door.role}
+      href={door.href}
+      label={`${door.verb}: ${door.action}`}
+      className={cn(
+        "group relative isolate flex min-h-[9.5rem] w-full flex-col justify-end overflow-hidden p-5 md:min-h-[24rem] md:p-8 lg:p-10",
+        orange ? "bg-brand-500 text-ink" : "bg-maroon-2 text-cream",
+      )}
+    >
+      {door.photo && (
+        <>
+          <Image
+            src={`/food/${door.photo}.webp`}
+            alt=""
+            fill
+            priority
+            sizes="(min-width: 768px) 34vw, 100vw"
+            className="-z-20 object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+          />
+          <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-maroon from-35% via-maroon/75 to-maroon/10" />
+        </>
+      )}
+      {tally && (
+        <span aria-hidden className="mb-auto hidden w-full max-w-xs pb-8 md:block">
+          <span className="block text-sm font-semibold text-ink">Tonight&apos;s batch at Hostel B</span>
+          {tally.kitchens.map((k) => (
+            <span key={k.name} className="flex justify-between border-b border-ink/30 py-1.5 text-[15px] text-ink">
+              <span>{k.name}</span>
+              <span className="tabular-nums">{k.count}</span>
+            </span>
+          ))}
+          <span className="flex justify-between pt-1.5 font-display text-lg text-ink">
+            <span>{tally.total} add-ons</span>
+            <span className="tabular-nums">₹{tally.value.toLocaleString("en-IN")}</span>
+          </span>
+        </span>
+      )}
+      <span className="brush block max-w-[16ch] text-2xl md:text-[2rem]">{door.verb}</span>
+      <span className={cn("mt-3 hidden max-w-[42ch] text-[15px] leading-relaxed md:block md:text-base", orange ? "text-ink" : "text-cream/85")}>{door.text}</span>
+      <span className={cn("mt-2 block text-sm font-semibold md:mt-3", orange ? "text-ink" : "text-cream/75")}>{door.who}</span>
+      <span className={cn("mt-4 inline-flex h-11 md:mt-6 md:h-12 items-center gap-2 self-start whitespace-nowrap rounded-xl px-5 text-base font-bold", orange ? "bg-ink text-white" : "bg-cream text-ink")}>
+        {door.action}
+        <ArrowRight className="size-4 transition-transform duration-300 ease-out group-hover:translate-x-1" aria-hidden />
+      </span>
+    </RoleLink>
   );
 }

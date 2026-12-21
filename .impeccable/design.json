@@ -1,0 +1,170 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-21T00:00:00Z",
+  "title": "Design System: Campus Table",
+  "extensions": {
+    "colorMeta": {
+      "brand-500": { "role": "primary", "displayName": "Burnt Orange", "canonical": "#f04a1d", "tonalRamp": ["#4a1405", "#7a2208", "#b3300b", "#d63c12", "#f04a1d", "#ffb89f", "#ffdccf", "#fff0eb"] },
+      "brand-600": { "role": "primary", "displayName": "Deep Orange", "canonical": "#d63c12" },
+      "brand-700": { "role": "primary", "displayName": "Orange Ink", "canonical": "#b3300b" },
+      "brand-50": { "role": "primary", "displayName": "Orange Tint 50", "canonical": "#fff0eb" },
+      "brand-100": { "role": "primary", "displayName": "Orange Tint 100", "canonical": "#ffdccf" },
+      "brand-200": { "role": "primary", "displayName": "Orange Tint 200", "canonical": "#ffb89f" },
+      "maroon": { "role": "neutral", "displayName": "Dusk Charcoal", "canonical": "#141110", "tonalRamp": ["#141110", "#221d1a", "#3a332e", "#5a514b", "#857b74", "#b3aaa3", "#dcd5cf", "#f3efeb"] },
+      "maroon-2": { "role": "neutral", "displayName": "Charcoal Card", "canonical": "#221d1a" },
+      "cream": { "role": "neutral", "displayName": "Mess Cream", "canonical": "#fff3e4", "tonalRamp": ["#3b2a14", "#6b5232", "#9c7f58", "#c7aa82", "#e6cfae", "#f5e2c8", "#fbeedb", "#fff3e4"] },
+      "stone": { "role": "neutral", "displayName": "Warm Stone", "canonical": "#edece8" },
+      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "#111111", "tonalRamp": ["#111111", "#262626", "#3d3d3d", "#5e5e5e", "#8a8a8a", "#b8b8b8", "#e6e6e6", "#f6f6f6"] },
+      "ink-2": { "role": "neutral", "displayName": "Ink 2", "canonical": "#3d3d3d" },
+      "ink-3": { "role": "neutral", "displayName": "Ink 3", "canonical": "#5e5e5e" },
+      "paper": { "role": "neutral", "displayName": "Paper", "canonical": "#f6f6f6" },
+      "card": { "role": "neutral", "displayName": "Card", "canonical": "#ffffff" },
+      "line": { "role": "neutral", "displayName": "Line", "canonical": "#e6e6e6" },
+      "veg": { "role": "status", "displayName": "Veg", "canonical": "#15803d" },
+      "nonveg": { "role": "status", "displayName": "Non-veg", "canonical": "#9a3412" },
+      "ok": { "role": "status", "displayName": "Ok", "canonical": "#15803d" },
+      "warn": { "role": "status", "displayName": "Warn", "canonical": "#b45309" },
+      "danger": { "role": "status", "displayName": "Danger", "canonical": "#b91c1c" }
+    },
+    "typographyMeta": {
+      "poster": { "displayName": "Poster", "purpose": "The page h1 on the landing and /plan only, via .poster." },
+      "headline": { "displayName": "Headline", "purpose": "Section headings and door verbs, via .brush." },
+      "title": { "displayName": "Title", "purpose": "List-item and card titles, timeline times; h3 and .font-display." },
+      "figure": { "displayName": "Figure", "purpose": "Survey counts, calculator outputs, batch totals, tabular numerals." },
+      "body-lead": { "displayName": "Body lead", "purpose": "Paragraph under a headline, max 42rem." },
+      "body": { "displayName": "Body", "purpose": "List text and door descriptions." },
+      "label": { "displayName": "Label", "purpose": "Role lines, nav, 'Paid by' lines, chips." }
+    },
+    "shadows": [
+      { "name": "card", "value": "0 1px 2px rgb(17 17 17 / 0.04)", "purpose": "Every app card, with a 1px line border." },
+      { "name": "lift", "value": "0 2px 4px rgb(28 25 23 / 0.06), 0 12px 32px rgb(28 25 23 / 0.1)", "purpose": "The student pickup ticket only." }
+    ],
+    "motion": [
+      { "name": "door-in", "value": "translateY(2.5rem) to none, 0.8s cubic-bezier(0.16, 1, 0.3, 1), staggered 120ms + 90ms per door", "purpose": "Landing doors slide up once on load; never hidden, no opacity fade." },
+      { "name": "photo-zoom", "value": "scale(1.05), 700ms ease-out", "purpose": "Door photo on hover." },
+      { "name": "arrow-nudge", "value": "translateX(4px), 300ms ease-out", "purpose": "Action arrow on door hover." },
+      { "name": "press", "value": "scale(0.98)", "purpose": "App button active state." },
+      { "name": "shimmer", "value": "1.4s ease-in-out infinite", "purpose": "App skeleton loading." },
+      { "name": "reduced-motion", "value": "animation: none", "purpose": "door-in and skeleton stop under prefers-reduced-motion." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Ink Action",
+      "kind": "button",
+      "refersTo": "action-ink",
+      "description": "Primary marketing action on orange or white bands.",
+      "html": "<a class=\"ds-action-ink\" href=\"#\">Read the business plan <svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14M12 5l7 7-7 7\"/></svg></a>",
+      "css": ".ds-action-ink { display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 20px; border-radius: 12px; background: #111111; color: #ffffff; font: 700 16px/1 'DM Sans', ui-sans-serif, system-ui, sans-serif; text-decoration: none; transition: background 0.15s; } .ds-action-ink:hover { background: #3d3d3d; } .ds-action-ink:focus-visible { outline: 3px solid #f04a1d; outline-offset: 2px; } .ds-action-ink:active { background: #000000; }"
+    },
+    {
+      "name": "Cream Action",
+      "kind": "button",
+      "refersTo": "action-cream",
+      "description": "Action on charcoal and photo doors.",
+      "html": "<div class=\"ds-dark\"><a class=\"ds-action-cream\" href=\"#\">Plan an event <svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14M12 5l7 7-7 7\"/></svg></a></div>",
+      "css": ".ds-dark { background: #141110; padding: 24px; } .ds-action-cream { display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 20px; border-radius: 12px; background: #fff3e4; color: #111111; font: 700 16px/1 'DM Sans', ui-sans-serif, system-ui, sans-serif; text-decoration: none; } .ds-action-cream:hover svg { transform: translateX(4px); } .ds-action-cream svg { transition: transform 0.3s ease-out; } .ds-action-cream:focus-visible { outline: 3px solid #f04a1d; outline-offset: 2px; } .ds-action-cream:active { background: #fbeedb; }"
+    },
+    {
+      "name": "App Brand Button",
+      "kind": "button",
+      "refersTo": "button-app-brand",
+      "description": "Orange button with ink text inside the app screens.",
+      "html": "<button class=\"ds-btn-brand\">Confirm batch</button>",
+      "css": ".ds-btn-brand { display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 16px; border: 0; border-radius: 8px; background: #f04a1d; color: #111111; font: 600 15px/1 'DM Sans', ui-sans-serif, system-ui, sans-serif; cursor: pointer; transition: background 0.15s, transform 0.15s; } .ds-btn-brand:hover { background: #d63c12; } .ds-btn-brand:focus-visible { outline: 3px solid #f04a1d; outline-offset: 2px; } .ds-btn-brand:active { transform: scale(0.98); } .ds-btn-brand:disabled { opacity: 0.5; pointer-events: none; }"
+    },
+    {
+      "name": "Committee Door",
+      "kind": "custom",
+      "refersTo": "door-orange",
+      "description": "The orange middle door with tonight's batch tally set in type.",
+      "html": "<a class=\"ds-door\" href=\"#\"><span class=\"ds-tally\"><span class=\"ds-tally-h\">Tonight's batch at Hostel B</span><span class=\"ds-tally-r\"><span>Lassi Junction</span><span>28</span></span><span class=\"ds-tally-r\"><span>Eggstation</span><span>24</span></span><span class=\"ds-tally-t\"><span>63 add-ons</span><span>&#8377;3,735</span></span></span><span class=\"ds-verb\">Post the menu, confirm the batch</span><span class=\"ds-who\">For the mess committee, every evening</span><span class=\"ds-go\">Open committee view</span></a>",
+      "css": ".ds-door { display: flex; flex-direction: column; min-height: 384px; padding: 40px; background: #f04a1d; color: #111111; text-decoration: none; font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif; } .ds-door:focus-visible { outline: 3px solid #111111; outline-offset: -6px; } .ds-tally { display: block; max-width: 320px; margin-bottom: auto; padding-bottom: 32px; } .ds-tally-h { display: block; font-size: 14px; font-weight: 600; } .ds-tally-r { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid rgb(17 17 17 / 0.3); font-size: 15px; font-variant-numeric: tabular-nums; } .ds-tally-t { display: flex; justify-content: space-between; padding-top: 6px; font-size: 18px; font-weight: 650; font-variant-numeric: tabular-nums; } .ds-verb { display: block; max-width: 16ch; font-size: 32px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; } .ds-who { display: block; margin-top: 12px; font-size: 14px; font-weight: 600; } .ds-go { display: inline-flex; align-self: flex-start; align-items: center; height: 48px; margin-top: 24px; padding: 0 20px; border-radius: 12px; background: #111111; color: #ffffff; font-weight: 700; } .ds-door:hover .ds-go { background: #3d3d3d; } .ds-door:active .ds-go { background: #000000; }"
+    },
+    {
+      "name": "Who Chip",
+      "kind": "chip",
+      "refersTo": "who-chip",
+      "description": "Actor chip in the evening timeline.",
+      "html": "<span class=\"ds-chip ds-chip-orange\">Committee</span> <span class=\"ds-chip ds-chip-ink\">Students</span> <span class=\"ds-chip\">Kitchens</span>",
+      "css": ".ds-chip { display: inline-block; padding: 2px 10px; border-radius: 9999px; background: #ffffff; color: #111111; box-shadow: inset 0 0 0 1px rgb(17 17 17 / 0.2); font: 700 12px/1.5 'DM Sans', ui-sans-serif, system-ui, sans-serif; } .ds-chip-orange { background: #f04a1d; box-shadow: none; } .ds-chip-ink { background: #111111; color: #ffffff; box-shadow: none; }"
+    },
+    {
+      "name": "Finding Row",
+      "kind": "custom",
+      "refersTo": "figure",
+      "description": "Survey finding as a count of 13 with one dot per respondent.",
+      "html": "<div class=\"ds-finding\"><div><p class=\"ds-fig\">11 <span>of 13</span></p><span class=\"ds-dots\"><i class=\"on\"></i><i class=\"on\"></i><i class=\"on\"></i><i class=\"on\"></i><i class=\"on\"></i><i class=\"on\"></i><i class=\"on\"></i><i class=\"on\"></i><i class=\"on\"></i><i class=\"on\"></i><i class=\"on\"></i><i></i><i></i></span></div><div><p class=\"ds-ft\">would pay &#8377;30-70 to add an extra to a mess meal</p><p class=\"ds-fd\">5 most days, 6 sometimes.</p></div></div>",
+      "css": ".ds-finding { display: grid; grid-template-columns: 9rem 1fr; gap: 32px; padding: 20px 0; border-top: 1px solid rgb(17 17 17 / 0.15); font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif; color: #111111; } .ds-fig { margin: 0; font-size: 30px; font-weight: 650; font-variant-numeric: tabular-nums; } .ds-fig span { font-size: 16px; font-weight: 500; color: #5e5e5e; } .ds-dots { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; } .ds-dots i { width: 12px; height: 12px; border-radius: 9999px; background: rgb(17 17 17 / 0.15); } .ds-dots i.on { background: #f04a1d; } .ds-ft { margin: 0; font-size: 18px; font-weight: 600; } .ds-fd { margin: 4px 0 0; font-size: 15px; color: #3d3d3d; }"
+    },
+    {
+      "name": "Ruled List Item",
+      "kind": "card",
+      "refersTo": "title",
+      "description": "Marketing fact under a 2px ink rule; replaces boxed cards.",
+      "html": "<div class=\"ds-ruled\"><p class=\"ds-rt\">Swiggy partner commission</p><p class=\"ds-rw\">Paid by Swiggy</p><p class=\"ds-rb\">A share of every batched order we bring.</p></div>",
+      "css": ".ds-ruled { max-width: 360px; padding-top: 20px; border-top: 2px solid #111111; font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif; color: #111111; } .ds-rt { margin: 0; font-size: 24px; font-weight: 650; letter-spacing: -0.02em; } .ds-rw { margin: 4px 0 0; font-size: 14px; font-weight: 600; color: #b3300b; } .ds-rb { margin: 12px 0 0; font-size: 15px; line-height: 1.6; color: #3d3d3d; }"
+    },
+    {
+      "name": "App Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Text field in the app screens.",
+      "html": "<input class=\"ds-input\" placeholder=\"Tonight's cutoff\" />",
+      "css": ".ds-input { height: 44px; width: 100%; max-width: 320px; padding: 0 12px; border: 1px solid #e6e6e6; border-radius: 8px; background: #ffffff; color: #111111; font: 400 15px 'DM Sans', ui-sans-serif, system-ui, sans-serif; caret-color: #d63c12; transition: border-color 0.15s; } .ds-input::placeholder { color: rgb(94 94 94 / 0.8); } .ds-input:hover { border-color: rgb(94 94 94 / 0.6); } .ds-input:focus-visible { outline: none; border-color: #111111; box-shadow: 0 0 0 2px #ffb89f; } .ds-input:disabled { background: #f6f6f6; color: #5e5e5e; }"
+    },
+    {
+      "name": "Marketing Header",
+      "kind": "nav",
+      "refersTo": "label",
+      "description": "Wordmark, links and Log in on the charcoal hero.",
+      "html": "<header class=\"ds-head\"><a class=\"ds-mark\" href=\"#\"><span class=\"ds-tile\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\"><path d=\"M4 11h16M6 11v7M18 11v7M8 7.5c0-1.4 1.8-2.5 4-2.5s4 1.1 4 2.5\"/></svg></span>Campus Table</a><nav class=\"ds-nav\"><a href=\"#\">How it works</a><a href=\"#\" aria-current=\"page\">Business plan</a><a class=\"ds-login\" href=\"#\">Log in</a></nav></header>",
+      "css": ".ds-head { display: flex; align-items: center; height: 96px; padding: 0 16px; background: #141110; font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif; } .ds-mark { display: flex; align-items: center; gap: 8px; color: #ffffff; font-size: 24px; font-weight: 650; text-decoration: none; } .ds-tile { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 8px; background: #f04a1d; color: #111111; } .ds-nav { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; } .ds-nav a { padding: 8px 12px; border-radius: 8px; color: rgb(255 255 255 / 0.8); text-decoration: none; } .ds-nav a:hover { color: #ffffff; } .ds-nav a[aria-current=page] { color: #f04a1d; } .ds-nav a:focus-visible { outline: 3px solid #f04a1d; outline-offset: 2px; } .ds-nav .ds-login { display: inline-flex; align-items: center; height: 40px; padding: 0 16px; background: #ffffff; color: #111111; } .ds-nav .ds-login:hover { background: #fff3e4; color: #111111; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Mess Door at Dusk",
+    "overview": "Campus Table looks like the evening it organises: a charcoal ground like the hour before dinner, burnt orange as the one warm surface where the batch is counted, cream type on the dark, and real dish photos fading into the charcoal. The marketing surfaces (landing and /plan) alternate full-bleed bands of charcoal, warm stone, white and orange; each band carries one idea set in plain DM Sans, with numbers the product actually enforces doing the persuading.\n\nLoudness is rationed. One Bowlby One poster line opens each marketing page and nothing else uses that face. Section headings, door verbs and card titles are DM Sans at bold or semibold, never extrabold, after the user found the earlier all-poster type too big and too heavy. Structure comes from hairline and 2px ink rules above list items, not from boxed cards or shadows.\n\nThe inner app screens (student, committee, organiser, ops) share the same tokens on a lighter register: neutral paper canvas, white cards with a 16px radius and a near-invisible shadow, black primary buttons, orange as accent and active state. The student flow's perforated rack ticket is its signature object.",
+    "keyCharacteristics": [
+      "Charcoal, orange, cream, ink; orange is a surface and an accent, never a background for white text.",
+      "One poster headline per marketing page (Bowlby One); everything else DM Sans.",
+      "Full-bleed colour bands, each with one heading, one lead and ruled lists.",
+      "Real food photography under a charcoal fade; no illustrations on shipped surfaces.",
+      "Facts as type: counts, tallies and dot rows instead of charts or stock icons."
+    ],
+    "rules": [
+      { "name": "The Ink-on-Orange Rule", "body": "Anything set on burnt orange is ink (#111111): text, rules, and the black action. White text never sits on orange.", "section": "colors" },
+      { "name": "The One Hot Surface Rule", "body": "In any viewport, orange fills at most one large surface (the committee door, or one band). Elsewhere it appears only as dots, figures and the focus ring.", "section": "colors" },
+      { "name": "The Dot Rule", "body": "Green and red-brown mean veg and non-veg and nothing else.", "section": "colors" },
+      { "name": "The One Poster Rule", "body": "Bowlby One appears once per marketing page, on the `h1`. Section headings, door verbs and numbers stay DM Sans.", "section": "typography" },
+      { "name": "The Semibold Ceiling Rule", "body": "Headings are 650 (titles) or 700 (headlines). Nothing above 700 in DM Sans.", "section": "typography" },
+      { "name": "The Tabular Number Rule", "body": "Every price, count and time that sits in a column uses tabular numerals.", "section": "typography" },
+      { "name": "The Flat Band Rule", "body": "Nothing on the landing or /plan casts a shadow. Separation is a colour change or a rule.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do set the page `h1` in Bowlby One via `.poster`, once per marketing page.",
+      "Do set section headings and door verbs in DM Sans 700 via `.brush` (1.875rem, 2.25rem from md).",
+      "Do put ink text and ink actions on burnt orange (#f04a1d), and cream text and cream actions on charcoal (#141110).",
+      "Do alternate full-bleed bands (charcoal, stone #edece8, white, orange) inside a 1280px container with 80px to 112px vertical padding.",
+      "Do separate list items with a 2px ink top rule or a 15% hairline instead of boxed cards on marketing pages.",
+      "Do use real dish photos from `public/food` under a charcoal fade.",
+      "Do show survey evidence as \"N of 13\" with one dot per respondent, and label fees and commissions as undecided.",
+      "Do use tabular numerals for prices, counts and times."
+    ],
+    "donts": [
+      "Don't use Bowlby One for section headings, door verbs, numbers or buttons.",
+      "Don't set DM Sans above 700, or faux-bold Bowlby One.",
+      "Don't put white text on orange, or fill more than one large surface with orange per viewport.",
+      "Don't add shadows to landing or /plan surfaces; keep `lift` for the pickup ticket.",
+      "Don't use green or red-brown for anything except veg and non-veg dots.",
+      "Don't add small uppercase tracked labels (eyebrows) above headings.",
+      "Don't use the Swiggy logo or imitate the Swiggy app UI.",
+      "Don't show invented pilots, revenue, testimonials or survey percentages."
+    ]
+  }
+}

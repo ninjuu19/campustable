@@ -77,7 +77,7 @@ export default function LoginPage() {
     <div className="mx-auto grid min-h-dvh max-w-md content-center gap-6 px-4">
       <Wordmark />
       <Card className="p-6">
-        <h1 className="brush text-3xl">Sign in</h1>
+        <h1 className="brush text-2xl">Sign in</h1>
         {!fb ? (
           <p className="mt-2 text-sm text-ink-3">Firebase isn&apos;t configured on this deployment. Use the demo roles on the home page.</p>
         ) : state === "sent" ? (

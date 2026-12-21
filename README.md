@@ -70,6 +70,7 @@ npx playwright install chromium && npm run e2e   # demo script steps 1–3 on a 
 | `FIREBASE_SERVICE_ACCOUNT` | **server only** | The whole service-account JSON on one line (what Vercel uses) |
 | `FIREBASE_PROJECT_ID` / `FIREBASE_CLIENT_EMAIL` / `FIREBASE_PRIVATE_KEY` | **server only** | Alternative to the above; enables Firestore mode |
 | `GEMINI_API_KEY` | server | AI planner (phase 5) |
+| `GEMINI_DISABLED` | server | `1` forces the rule-based planner even when a key is present (the e2e server sets it) |
 | `SWIGGY_MODE` | server | `demo` (default) or `live` |
 | `SWIGGY_MCP_URL` | server | `https://mcp.swiggy.com/food` (default) |
 | `SWIGGY_ALLOW_REAL_ORDERS` | server | `yes` lets live mode call `place_food_order`. Anything else: refused before Swiggy is called |

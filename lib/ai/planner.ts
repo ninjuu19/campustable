@@ -14,6 +14,13 @@ const menuLine = (m: MenuItem, r?: Restaurant) =>
 
 /* ---------------------------------------------------------------- mess gap suggester */
 
+/**
+ * Students and poll attendees wait on these screens, so Gemini gets a short deadline and
+ * the rule-based answer takes over after it. (The organiser's full meal plan keeps the
+ * longer default: that screen shows "Planning…".)
+ */
+const INTERACTIVE_AI_MS = 8_000;
+
 const SuggestOut = z.object({
   headline: z.string().max(60),
   suggestions: z
@@ -38,6 +45,7 @@ export async function suggestMessTopups(args: {
       .map((m) => menuLine(m, open.find((r) => r.id === m.restaurantId)))
       .join("\n")}`,
     schema: SuggestOut,
+    timeoutMs: INTERACTIVE_AI_MS,
   });
   if ("error" in res) return fallback();
   const byId = new Map(menu.map((m) => [m.id, m]));
@@ -73,6 +81,7 @@ export async function parseDietAnswers(raw: string[]): Promise<{ parsed: ParsedD
     system: DIET_SYSTEM,
     prompt: raw.map((r, i) => `${i}: ${JSON.stringify(r)}`).join("\n"),
     schema: DietOut,
+    timeoutMs: INTERACTIVE_AI_MS,
   });
   if ("error" in res) return { parsed: rules, source: "rules" };
   const out = rules.map((r, i) => {

@@ -10,6 +10,8 @@ import { z } from "zod";
  * Key: gemini-key.txt in the project folder (gitignored), else the GEMINI_API_KEY env var.
  */
 function apiKey(): string | null {
+  // GEMINI_DISABLED=1 forces the rule-based planner (e2e runs need deterministic picks).
+  if (process.env.GEMINI_DISABLED === "1") return null;
   // The project's own gemini-key.txt wins over a machine-wide GEMINI_API_KEY (often set by other tools).
   const file = join(process.cwd(), "gemini-key.txt");
   try {
@@ -52,6 +54,8 @@ const noThinkingConfig = new Set<string>(); // models that refused the setting
  * (models.list, cached): newest full Flash, then Flash-Lite, then other free text models.
  * A retired or quota-limited model never breaks the planner: we move down the list.
  */
+const DEFAULT_MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
+
 async function modelCandidates(c: GoogleGenAI): Promise<string[]> {
   if (process.env.GEMINI_MODEL) return process.env.GEMINI_MODEL.split(",").map((m) => m.trim()).filter(Boolean);
   if (candidates) return candidates;
@@ -70,7 +74,7 @@ async function modelCandidates(c: GoogleGenAI): Promise<string[]> {
   const lite = newest(names.filter((n) => /flash-lite/.test(n) && !notText.test(n) && !/exp/.test(n)));
   const other = newest(names.filter((n) => /hydrogen|helium/.test(n) && !notText.test(n)));
   const list = [...flash.slice(0, 2), ...lite.slice(0, 2), ...other.slice(0, 1)];
-  candidates = list.length ? [...new Set(list)] : ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
+  candidates = list.length ? [...new Set(list)] : DEFAULT_MODELS;
   return candidates;
 }
 
@@ -104,7 +108,12 @@ export async function generateStructured<T>(args: {
   const jsonSchema = z.toJSONSchema(args.schema, { target: "draft-2020-12" }) as Record<string, unknown>;
   delete jsonSchema.$schema;
   const deadline = Date.now() + (args.timeoutMs ?? 25_000);
-  const all = await modelCandidates(client);
+  // The first call lists models (then cached). Don't let a slow listing eat the deadline:
+  // fall back to the default pair this time and let the listing finish in the background.
+  const all = await Promise.race([
+    modelCandidates(client),
+    new Promise<string[]>((r) => setTimeout(() => r(DEFAULT_MODELS), Math.max(0, deadline - Date.now() - 3_000))),
+  ]);
   const now = Date.now();
   const fresh = all.filter((m) => (exhausted.get(m) ?? 0) + EXHAUSTED_FOR_MS < now);
   const order = [...new Set([...(resolvedModel && fresh.includes(resolvedModel) ? [resolvedModel] : []), ...(fresh.length ? fresh : all)])];
